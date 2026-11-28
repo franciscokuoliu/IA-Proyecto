@@ -43,15 +43,30 @@ Cada quien hace commit de su propia parte (la autoría se evalúa por commits). 
 
 ## Cómo empezar (cada integrante)
 
+**macOS / Linux:**
+
 ```bash
 git checkout main && git pull
 git checkout -b <tu-rama>          # ver tabla de reparto
-source .venv/bin/activate          # Windows: .\.venv\Scripts\Activate.ps1
+source .venv/bin/activate
 pip install -r IA-Proyecto-Etapa3/requirements.txt
 EMOTION_TOOL_STUB=1 python -m unittest discover -s IA-Proyecto-Etapa3/tests -t IA-Proyecto-Etapa3 -v
 ```
 
-Si las 4 pruebas pasan, ya puedes trabajar. Mientras la herramienta real no esté en `main`, trabaja con `EMOTION_TOOL_STUB=1`. Para integrar: `git push -u origin <tu-rama>` y abrir un PR hacia `main`.
+**Windows (PowerShell):**
+
+```powershell
+git checkout main; git pull
+git checkout -b <tu-rama>
+.\.venv\Scripts\Activate.ps1
+pip install -r IA-Proyecto-Etapa3/requirements.txt
+$env:EMOTION_TOOL_STUB = "1"       # vale para toda la sesión de PowerShell
+python -m unittest discover -s IA-Proyecto-Etapa3/tests -t IA-Proyecto-Etapa3 -v
+```
+
+Si las 4 pruebas pasan, ya puedes trabajar. Mientras la herramienta real no esté en `main`, trabaja con el stub activado.
+
+**Ojo con la sintaxis de variables de entorno.** Los comandos de este README y de los encabezados de los scripts usan la forma de bash (`EMOTION_TOOL_STUB=1 python ...`). En PowerShell eso falla: primero `$env:EMOTION_TOOL_STUB = "1"` y luego el comando. Para apagar el stub: `Remove-Item Env:EMOTION_TOOL_STUB` (PowerShell) o `unset EMOTION_TOOL_STUB` (bash). Lo mismo con `OLLAMA_HOST` y `OLLAMA_MODEL`. Para integrar: `git push -u origin <tu-rama>` y abrir un PR hacia `main`.
 
 | Quién | Primer archivo | Terminado cuando |
 |---|---|---|
@@ -87,6 +102,8 @@ pip install -r IA-Proyecto-Etapa3/requirements.txt
 
 Ollama (solo quien corre el agente): instalar desde ollama.com y luego `ollama pull qwen2.5:7b`.
 
+**Dónde corre el agente.** Por defecto, en la MacBook de Dani (qwen2.5:7b necesita unos 5 GB de memoria). Nada del código depende de la Mac: la herramienta elige `cuda` > `mps` > `cpu` y el agente lee `OLLAMA_HOST`. Para usar el Ollama de la Mac desde otra computadora en la misma red: `OLLAMA_HOST=http://<ip-de-la-mac>:11434` (en la Mac, Ollama tiene que escuchar en la red: `OLLAMA_HOST=0.0.0.0 ollama serve`). Plan B si la Mac no está disponible: la RTX 2060 de Jimmy con `OLLAMA_MODEL=qwen2.5:3b`, declarando el cambio de modelo en el artículo.
+
 **Checkpoint:** `IA-Proyecto-Etapa2/results/distilbert/seed_1337/model/trainable.pt` (unos 268 MB). No está en git (`*.pt` en `.gitignore`); se comparte por Drive.
 
 ## Pruebas
@@ -95,6 +112,10 @@ Desde la raíz del repo:
 
 ```bash
 EMOTION_TOOL_STUB=1 python -m unittest discover -s IA-Proyecto-Etapa3/tests -t IA-Proyecto-Etapa3 -v
+```
+
+```powershell
+$env:EMOTION_TOOL_STUB = "1"; python -m unittest discover -s IA-Proyecto-Etapa3/tests -t IA-Proyecto-Etapa3 -v
 ```
 
 Con el stub verifican la forma de los contratos. Cuando la herramienta real exista, se corren sin `EMOTION_TOOL_STUB`.

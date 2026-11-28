@@ -52,4 +52,4 @@ La aplica `route()` en código, no el LLM. El LLM solo redacta `explanation`. As
 
 ## El stub
 
-Mientras la herramienta real no esté lista, `EMOTION_TOOL_STUB=1` hace que `classify_emotion` devuelva salidas falsas con la forma exacta del Contrato A. Sirve para programar y probar, **nunca** para resultados ni para el artículo.
+Mientras la herramienta real no esté lista, la variable de entorno `EMOTION_TOOL_STUB=1` (en PowerShell: `$env:EMOTION_TOOL_STUB = "1"`) hace que `classify_emotion` devuelva salidas falsas con la forma exacta del Contrato A. Sirve para programar y probar, **nunca** para resultados ni para el artículo.
