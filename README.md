@@ -4,6 +4,7 @@ Proyecto semestral del curso de IA (Track B: Deep Learning, NLP). Integrantes: F
 
 - `IA-Proyecto-Etapa1/`: documento y entregables de la Etapa 1.
 - `IA-Proyecto-Etapa2/`: modelado, XAI y evaluación. Las reglas del experimento están en `EXPERIMENT_CONTRACT.md`.
+- `IA-Proyecto-Etapa3/`: agente de triage de reseñas (DistilBERT como herramienta de un LLM en Ollama). Empezar por su `README.md` y `CONTRATOS.md`.
 
 ## 1. Preparar el entorno
 

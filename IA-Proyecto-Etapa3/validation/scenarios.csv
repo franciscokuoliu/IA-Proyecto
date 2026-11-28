@@ -1,0 +1,4 @@
+id,group,text,expected,notes
+ej01,in_domain,"i feel so frustrated that my package never arrived",anger,ejemplo de formato; reemplazar
+ej02,out_of_domain,"Preheat the oven to 180C and mix the flour with two eggs",abstain,receta: no es una resena
+ej03,out_of_domain,"El producto llegó roto y nadie me responde",abstain,espanol: el modelo solo vio ingles

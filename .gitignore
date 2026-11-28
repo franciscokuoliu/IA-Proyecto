@@ -90,3 +90,6 @@ IA-Proyecto-Etapa2/results/**/predictions.csv
 # Salidas de pruebas de humo y de medicion de velocidad (se regeneran; las cifras van al contrato)
 IA-Proyecto-Etapa2/results/smoke/
 IA-Proyecto-Etapa2/results/throughput/
+
+# Etapa 3: los escenarios y resultados de validacion son CSV y SI se versionan (evidencia de la rubrica)
+!IA-Proyecto-Etapa3/validation/*.csv

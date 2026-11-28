@@ -1,0 +1,5 @@
+# Etapa 3: reutiliza el entorno de la Etapa 2 y agrega el cliente de Ollama.
+-r ../IA-Proyecto-Etapa2/requirements.txt
+pyyaml>=6.0
+ollama>=0.4
+# TODO (Dani): detector de idioma para los chequeos fuera de dominio (langdetect o lingua), justificar la eleccion.

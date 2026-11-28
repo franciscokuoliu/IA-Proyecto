@@ -1,0 +1,108 @@
+# Etapa 3: agente de triage de reseñas
+
+El clasificador de la Etapa 2 (DistilBERT, semilla 1337, Macro-F1 0.9895 en test) se convierte en una **herramienta** que un **agente LLM en Ollama** (`qwen2.5:7b`, en la MacBook) llama por *tool calling*. Caso de uso: un equipo de soporte pega reseñas de clientes y el agente las prioriza (urgente, seguimiento, agradecer o revisión humana).
+
+Por qué DistilBERT: está empatado estadísticamente con BERT-base (el IC del bootstrap pareado incluye 0 en las 3 semillas) y cuesta menos. Es el punto Pareto-óptimo de la Etapa 2.
+
+Las interfaces entre las partes están en [`CONTRATOS.md`](CONTRATOS.md). Léanlo antes de empezar.
+
+## Estructura
+
+```
+IA-Proyecto-Etapa3/
+├── CONTRATOS.md            interfaces A (herramienta) y B (agente)
+├── config/tool.yaml        umbral de confianza y reglas fuera de dominio
+├── etapa3/
+│   ├── contracts.py        contratos en código + regla de triage (route)
+│   ├── emotion_tool.py     classify_emotion (real + stub)
+│   └── agent.py            triage (Ollama + tool calling)
+├── scripts/
+│   ├── run_agent.py        CLI interactiva y por lotes
+│   ├── calibrate_threshold.py
+│   └── run_validation.py
+├── tests/                  pruebas de los contratos
+├── validation/             scenarios.csv, results.csv, report.md
+├── results/calibration/    curva riesgo-cobertura y reporte del umbral
+├── logs/                   JSONL de cada llamada (evidencia)
+├── docs/etica_sesgos.md
+└── articulo/               artículo IEEE (copia de la Etapa 2 + secciones_etapa3.tex)
+```
+
+El paquete se llama `etapa3/` y no `src/` porque la Etapa 2 ya tiene un paquete `src`, que se reutiliza para cargar el modelo; con el mismo nombre chocarían.
+
+## Reparto
+
+| Quién | Rama | Tareas |
+|---|---|---|
+| Dani | `feat/etapa3-herramienta-agente` | `emotion_tool.py` real, chequeos fuera de dominio, `agent.py` con Ollama, logs JSONL, `run_agent.py` |
+| Jimmy | `feat/etapa3-calibracion-xai` | `calibrate_threshold.py` (solo `val_select`), XAI de DistilBERT (`IA-Proyecto-Etapa2/scripts/xai.py --model distilbert --seed 1337`) |
+| Fran | `feat/etapa3-validacion-etica` | `scenarios.csv` (40 a 60 casos, ninguno del test), `run_validation.py`, `docs/etica_sesgos.md` |
+| Los tres | cada quien en su rama | secciones del artículo |
+
+Cada quien hace commit de su propia parte (la autoría se evalúa por commits). Se integra a `main` por PR.
+
+## Cómo empezar (cada integrante)
+
+```bash
+git checkout main && git pull
+git checkout -b <tu-rama>          # ver tabla de reparto
+source .venv/bin/activate          # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r IA-Proyecto-Etapa3/requirements.txt
+EMOTION_TOOL_STUB=1 python -m unittest discover -s IA-Proyecto-Etapa3/tests -t IA-Proyecto-Etapa3 -v
+```
+
+Si las 4 pruebas pasan, ya puedes trabajar. Mientras la herramienta real no esté en `main`, trabaja con `EMOTION_TOOL_STUB=1`. Para integrar: `git push -u origin <tu-rama>` y abrir un PR hacia `main`.
+
+| Quién | Primer archivo | Terminado cuando |
+|---|---|---|
+| Dani | `etapa3/emotion_tool.py` (`real_classify_emotion`, pasos numerados) y luego `etapa3/agent.py` | La herramienta reproduce una muestra de `results/distilbert/seed_1337/predictions.csv`; un lote de reseñas produce el reporte de triage y los logs JSONL; la demo corre en la Mac |
+| Jimmy | `scripts/calibrate_threshold.py` (pasos en el encabezado) | El umbral está en `config/tool.yaml` con `calibrated: true` y la curva riesgo-cobertura en `results/calibration/`; el XAI de DistilBERT está en `IA-Proyecto-Etapa2/results/xai/distilbert/seed_1337/` |
+| Fran | `validation/scenarios.csv` (reemplazar las 3 filas de ejemplo) y luego `scripts/run_validation.py` | 40 a 60 escenarios en todos los grupos; `validation/results.csv` y `validation/report.md` generados; `docs/etica_sesgos.md` con evidencia |
+
+Grupos de escenarios: `in_domain`, `review_style`, `ambiguous`, `sarcasm`, `out_of_domain`, `poor_quality`. En `expected` va una etiqueta o `abstain` (el agente debe mandarlo a un humano).
+
+Jimmy ya tiene el checkpoint en su máquina, así que puede empezar sin esperar a nadie. Fran no necesita el modelo: programa contra el Contrato B con el stub.
+
+## Calendario (una semana)
+
+| Día | Hito |
+|---|---|
+| 1 | Esqueleto en `main` (este commit); cada quien crea su rama |
+| 2-3 | Trabajo en paralelo |
+| 4 | **Integración**: herramienta real + umbral calibrado + agente; validación con el modelo real |
+| 5 | Reporte de validación, ética con evidencia, figuras del artículo |
+| 6 | Artículo, video de demo (2 a 3 min), preguntas de la defensa |
+| 7 | Margen y entrega |
+
+Si alguien necesita cambiar un contrato, lo avisa en el grupo antes de hacer commit (ver `CONTRATOS.md`).
+
+## Preparar el entorno (macOS)
+
+Desde la raíz del repo, con el `.venv` de la Etapa 2:
+
+```bash
+source .venv/bin/activate
+pip install -r IA-Proyecto-Etapa3/requirements.txt
+```
+
+Ollama (solo quien corre el agente): instalar desde ollama.com y luego `ollama pull qwen2.5:7b`.
+
+**Checkpoint:** `IA-Proyecto-Etapa2/results/distilbert/seed_1337/model/trainable.pt` (unos 268 MB). No está en git (`*.pt` en `.gitignore`); se comparte por Drive.
+
+## Pruebas
+
+Desde la raíz del repo:
+
+```bash
+EMOTION_TOOL_STUB=1 python -m unittest discover -s IA-Proyecto-Etapa3/tests -t IA-Proyecto-Etapa3 -v
+```
+
+Con el stub verifican la forma de los contratos. Cuando la herramienta real exista, se corren sin `EMOTION_TOOL_STUB`.
+
+## Reglas que no cambian
+
+- **Test solo para reportar.** Umbral, temperatura, prompts y reglas fuera de dominio se ajustan en `val_select` o en los escenarios, nunca en test (fuga, -15).
+- Toda cifra del artículo sale de una corrida guardada o de un script que se pueda repetir.
+- Toda referencia citada tiene que haberla leído el equipo (-10).
+- Nada de `.venv`, datos ni `.pt` en git.
+- Commits: Conventional Commits en español, alcance `etapa3`. Ejemplo: `feat(etapa3): agregar herramienta classify_emotion`.
