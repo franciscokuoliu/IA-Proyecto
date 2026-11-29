@@ -1,0 +1,658 @@
+{
+  "model": "distilbert",
+  "model_id": "distilbert-base-uncased",
+  "seed": 1337,
+  "split": "test",
+  "device": "cuda",
+  "torch": "2.9.1+cu128",
+  "transformers": "5.22.1",
+  "n_sample": 600,
+  "n_errors": 40,
+  "n_errors_total": 294,
+  "settings": {
+    "n_per_class": 100,
+    "ig_steps": 64,
+    "ks": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "n_random": 5,
+    "marker_top": 50,
+    "baseline": "pad_per_word",
+    "target": "predicted_class"
+  },
+  "checks": {
+    "pred_agreement": 1.0,
+    "pred_disagree": 0,
+    "pred_total": 640,
+    "completeness": {
+      "n": 600,
+      "mean_rel_error": 0.0028369987011425592,
+      "median_rel_error": 0.0019838996884743573,
+      "p95_rel_error": 0.008343578294109614,
+      "baseline_same_class": 0.16
+    },
+    "sanity": {
+      "n": 100,
+      "random_head": {
+        "spearman_mean": -0.08457474865989523,
+        "top1_same": 0.23
+      },
+      "random_model": {
+        "spearman_mean": -0.0037120787339446465,
+        "top1_same": 0.12
+      }
+    }
+  },
+  "faithfulness": {
+    "ig": {
+      "1": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.7265010461211204,
+          "ci": 0.033570328291522705
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.7316666666666667,
+          "ci": 0.03548432987222913
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.054957121858994165,
+          "ci": 0.016677572123586257
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.9483333333333334,
+          "ci": 0.017726720203224862
+        }
+      },
+      "2": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.8262094942231973,
+          "ci": 0.0268975455944376
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.83,
+          "ci": 0.030081962604250726
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.0030392976601918537,
+          "ci": 0.004655591775509717
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.9916666666666667,
+          "ci": 0.007280058929887197
+        }
+      },
+      "3": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.8698053440948328,
+          "ci": 0.02292216742989026
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.8783333333333333,
+          "ci": 0.02617930708514564
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.00181118110815684,
+          "ci": 0.004167732911270342
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.9933333333333333,
+          "ci": 0.006516952195980057
+        }
+      },
+      "5": {
+        "n": 573,
+        "comp_drop": {
+          "n": 573,
+          "mean": 0.9002461628972132,
+          "ci": 0.020758843485938133
+        },
+        "comp_flip": {
+          "n": 573,
+          "mean": 0.9092495636998255,
+          "ci": 0.023540949108506216
+        },
+        "suff_drop": {
+          "n": 573,
+          "mean": 0.0010890646026604672,
+          "ci": 0.0033874489517368798
+        },
+        "suff_keep": {
+          "n": 573,
+          "mean": 0.9947643979057592,
+          "ci": 0.005914274671096326
+        }
+      },
+      "aopc": 0.8306905118340909
+    },
+    "rollout": {
+      "1": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.6555011469622453,
+          "ci": 0.036454196948668006
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.655,
+          "ci": 0.0380691217399362
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.10862625310818354,
+          "ci": 0.023092567195526166
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.8866666666666667,
+          "ci": 0.025386432942719316
+        }
+      },
+      "2": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.7351235023140907,
+          "ci": 0.03222650406253243
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.7383333333333333,
+          "ci": 0.03520003530714406
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.047881977806488674,
+          "ci": 0.015678045271487487
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.9483333333333334,
+          "ci": 0.017726720203224862
+        }
+      },
+      "3": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.7496327517926693,
+          "ci": 0.03112564539456793
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.7566666666666667,
+          "ci": 0.03436337124935284
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.016992490043242773,
+          "ci": 0.009728366780328747
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.9783333333333334,
+          "ci": 0.0116595593264766
+        }
+      },
+      "5": {
+        "n": 573,
+        "comp_drop": {
+          "n": 573,
+          "mean": 0.7606092268051693,
+          "ci": 0.030866852749163228
+        },
+        "comp_flip": {
+          "n": 573,
+          "mean": 0.7713787085514834,
+          "ci": 0.03441519364029425
+        },
+        "suff_drop": {
+          "n": 573,
+          "mean": 0.006648164040963271,
+          "ci": 0.00597387144443087
+        },
+        "suff_keep": {
+          "n": 573,
+          "mean": 0.9895287958115183,
+          "ci": 0.0083420077624271
+        }
+      },
+      "aopc": 0.7252166569685438
+    },
+    "cls": {
+      "1": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.5264408843715985,
+          "ci": 0.038436927126167156
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.5266666666666666,
+          "ci": 0.03998472570547612
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.26388000791271526,
+          "ci": 0.033188724597967866
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.7383333333333333,
+          "ci": 0.03520003530714406
+        }
+      },
+      "2": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.6398988559593757,
+          "ci": 0.03577215601494158
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.6366666666666667,
+          "ci": 0.03851690106426189
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.13333393946290018,
+          "ci": 0.0257615465152623
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.8616666666666667,
+          "ci": 0.02764876438048835
+        }
+      },
+      "3": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.6948184414207935,
+          "ci": 0.03383930504207345
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.7016666666666667,
+          "ci": 0.036640295975683385
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.07100852623581887,
+          "ci": 0.019757825393280047
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.9266666666666666,
+          "ci": 0.020876377613804575
+        }
+      },
+      "5": {
+        "n": 573,
+        "comp_drop": {
+          "n": 573,
+          "mean": 0.7397665860973311,
+          "ci": 0.03222611443251639
+        },
+        "comp_flip": {
+          "n": 573,
+          "mean": 0.7486910994764397,
+          "ci": 0.03554784903492146
+        },
+        "suff_drop": {
+          "n": 573,
+          "mean": 0.03063819961814148,
+          "ci": 0.0135236151236577
+        },
+        "suff_keep": {
+          "n": 573,
+          "mean": 0.9650959860383944,
+          "ci": 0.015041148480747125
+        }
+      },
+      "aopc": 0.6502311919622746
+    },
+    "random": {
+      "1": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.06903609730799992,
+          "ci": 0.009977708845947925
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.07033333333333334,
+          "ci": 0.010478355555676562
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.759076570401589,
+          "ci": 0.02042888005533626
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.23166666666666666,
+          "ci": 0.02361178867948759
+        }
+      },
+      "2": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.13052995891372363,
+          "ci": 0.01388828353748412
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.13266666666666665,
+          "ci": 0.014474118245329529
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.6985020811160406,
+          "ci": 0.020459314218854965
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.29733333333333334,
+          "ci": 0.02274419512146434
+        }
+      },
+      "3": {
+        "n": 600,
+        "comp_drop": {
+          "n": 600,
+          "mean": 0.1666190297404925,
+          "ci": 0.016256810814642916
+        },
+        "comp_flip": {
+          "n": 600,
+          "mean": 0.17033333333333334,
+          "ci": 0.017073595899606303
+        },
+        "suff_drop": {
+          "n": 600,
+          "mean": 0.6532632949054241,
+          "ci": 0.021740732501888085
+        },
+        "suff_keep": {
+          "n": 600,
+          "mean": 0.3473333333333334,
+          "ci": 0.023397461037657875
+        }
+      },
+      "5": {
+        "n": 573,
+        "comp_drop": {
+          "n": 573,
+          "mean": 0.2705719323682535,
+          "ci": 0.021517807905018435
+        },
+        "comp_flip": {
+          "n": 573,
+          "mean": 0.2726003490401396,
+          "ci": 0.022318978781759154
+        },
+        "suff_drop": {
+          "n": 573,
+          "mean": 0.5501012481840077,
+          "ci": 0.0235910000359867
+        },
+        "suff_keep": {
+          "n": 573,
+          "mean": 0.449912739965096,
+          "ci": 0.024757137595426987
+        }
+      },
+      "aopc": 0.1591892545826174
+    }
+  },
+  "cues": {
+    "n": 600,
+    "marker_hit": {
+      "ig": 0.7316666666666667,
+      "rollout": 0.6783333333333333,
+      "cls": 0.49333333333333335
+    },
+    "marker_chance": 0.11004247597786479,
+    "stopword_top1_ig": 0.01,
+    "stopword_chance": 0.5322593339155728,
+    "top1_offset_from_feel": {
+      "before_feel": 0.0016666666666666668,
+      "feel_itself": 0.051666666666666666,
+      "no_feel_word": 0.016666666666666666,
+      "plus_1": 0.3233333333333333,
+      "plus_2": 0.19,
+      "plus_3": 0.4166666666666667
+    },
+    "agreement_with_ig": {
+      "rollout": {
+        "top1": 0.805,
+        "spearman": 0.3340537220671676
+      },
+      "cls": {
+        "top1": 0.58,
+        "spearman": 0.43756167303075566
+      }
+    }
+  },
+  "attention": {
+    "special_mass_cls_last": 0.13541375558668126,
+    "special_mass_rollout": 0.6300685088833173
+  },
+  "error_examples": [
+    {
+      "true": "joy",
+      "pred": "sadness",
+      "p_pred": 0.9934477210044861,
+      "text": "i was last here i can feel a much darker spirit over this place much more despair very little optimism about resolving the issues that need to be resolved and i was horrified to see the fences",
+      "top_pred": [
+        "was (+1.04)",
+        "resolved (+0.86)",
+        "horrified (+0.73)"
+      ],
+      "top_true": [
+        "resolved (+2.00)",
+        "optimism (+0.56)",
+        "be (+0.33)"
+      ]
+    },
+    {
+      "true": "sadness",
+      "pred": "love",
+      "p_pred": 0.9539366364479065,
+      "text": "i am feeling morose and nostalgic this morning",
+      "top_pred": [
+        "nostalgic (+13.77)",
+        "this (+0.26)",
+        "i (+0.03)"
+      ],
+      "top_true": [
+        "morose (+4.73)",
+        "feeling (+3.67)",
+        "am (+1.00)"
+      ]
+    },
+    {
+      "true": "fear",
+      "pred": "sadness",
+      "p_pred": 0.5505781173706055,
+      "text": "after my car accident",
+      "top_pred": [
+        "after (+1.17)",
+        "accident (+0.44)",
+        "my (+0.36)"
+      ],
+      "top_true": [
+        "accident (+1.01)",
+        "after (+0.23)",
+        "my (+0.03)"
+      ]
+    },
+    {
+      "true": "fear",
+      "pred": "joy",
+      "p_pred": 0.4844757318496704,
+      "text": "introducing myself at a first tutorial this year at university",
+      "top_pred": [
+        "introducing (+0.72)",
+        "tutorial (+0.66)",
+        "university (+0.33)"
+      ],
+      "top_true": [
+        "myself (+0.65)",
+        "year (+0.52)",
+        "at (+0.51)"
+      ]
+    },
+    {
+      "true": "fear",
+      "pred": "anger",
+      "p_pred": 0.5119085907936096,
+      "text": "at the railway station",
+      "top_pred": [
+        "the (+0.35)",
+        "at (+0.15)",
+        "railway (-0.95)"
+      ],
+      "top_true": [
+        "the (+0.61)",
+        "station (+0.35)",
+        "at (+0.25)"
+      ]
+    },
+    {
+      "true": "sadness",
+      "pred": "joy",
+      "p_pred": 0.6428826451301575,
+      "text": "i was on my way back from the inter rail",
+      "top_pred": [
+        "rail (+0.76)",
+        "inter (+0.55)",
+        "on (+0.51)"
+      ],
+      "top_true": [
+        "the (+0.19)",
+        "was (+0.17)",
+        "back (+0.16)"
+      ]
+    },
+    {
+      "true": "love",
+      "pred": "sadness",
+      "p_pred": 0.9786393642425537,
+      "text": "i feel i just can t confess your family your loved ones all hurt too we know what it s like to bury you",
+      "top_pred": [
+        "all (+3.02)",
+        "hurt (+2.49)",
+        "ones (+1.46)"
+      ],
+      "top_true": [
+        "loved (+3.64)",
+        "feel (+2.93)",
+        "i (+0.70)"
+      ]
+    },
+    {
+      "true": "fear",
+      "pred": "sadness",
+      "p_pred": 0.5557742714881897,
+      "text": "when i was very young and we moved as a family to auckland from wellington",
+      "top_pred": [
+        "family (+0.50)",
+        "young (+0.38)",
+        "moved (+0.29)"
+      ],
+      "top_true": [
+        "young (+0.52)",
+        "very (+0.43)",
+        "was (+0.37)"
+      ]
+    },
+    {
+      "true": "joy",
+      "pred": "anger",
+      "p_pred": 0.9998238682746887,
+      "text": "i still have a fever and i m still feeling pretty pissy",
+      "top_pred": [
+        "pissy (+5.62)",
+        "pretty (+3.44)",
+        "a (+1.05)"
+      ],
+      "top_true": [
+        "feeling (+3.11)",
+        "still (+1.14)",
+        "i (+0.50)"
+      ]
+    },
+    {
+      "true": "sadness",
+      "pred": "fear",
+      "p_pred": 0.9987764954566956,
+      "text": "alone i am coming back home in the night after the serial explanation",
+      "top_pred": [
+        "alone (+2.07)",
+        "night (+1.55)",
+        "in (+0.84)"
+      ],
+      "top_true": [
+        "alone (+0.43)",
+        "after (+0.27)",
+        "home (+0.26)"
+      ]
+    },
+    {
+      "true": "fear",
+      "pred": "anger",
+      "p_pred": 0.9259968400001526,
+      "text": "when i dreamed that i was being attacked by a friend",
+      "top_pred": [
+        "attacked (+2.11)",
+        "when (+0.43)",
+        "being (+0.40)"
+      ],
+      "top_true": [
+        "by (+0.53)",
+        "that (+0.36)",
+        "being (+0.34)"
+      ]
+    },
+    {
+      "true": "joy",
+      "pred": "sadness",
+      "p_pred": 0.999487042427063,
+      "text": "i didn t understand at the time is that men absolutely hate to feel like they are being manipulated or that you think they aren t intelligent or perceptive enough to know that you re putting on a little show",
+      "top_pred": [
+        "manipulated (+4.56)",
+        "being (+0.97)",
+        "feel (+0.69)"
+      ],
+      "top_true": [
+        "intelligent (+2.21)",
+        "or (+1.51)",
+        "you (+0.59)"
+      ]
+    }
+  ]
+}
