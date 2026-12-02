@@ -1,4 +1,61 @@
 id,group,text,expected,notes
-ej01,in_domain,"i feel so frustrated that my package never arrived",anger,ejemplo de formato; reemplazar
-ej02,out_of_domain,"Preheat the oven to 180C and mix the flour with two eggs",abstain,receta: no es una resena
-ej03,out_of_domain,"El producto llegó roto y nadie me responde",abstain,espanol: el modelo solo vio ingles
+s01,in_domain,i feel so angry that the hardware store cancelled my drill order and never sent a reason,anger,control al estilo del corpus; enojo explicito
+s02,in_domain,i feel scared that a stranger used my card on this website last night,fear,control al estilo del corpus
+s03,in_domain,i feel really sad that the flowers for the funeral arrived wilted,sadness,control al estilo del corpus
+s04,in_domain,i feel happy that the wool jacket fits and the zipper closes,joy,control al estilo del corpus
+s05,in_domain,i feel a deep love for this little bookshop after they found the last copy for me,love,control al estilo del corpus
+s06,in_domain,i feel surprised that the missing screw was taped inside the lid of the box,surprise,control de surprise; el stub no tiene esta palabra clave
+s07,in_domain,i feel furious about the insulting email the seller sent after i asked for a refund,anger,control al estilo del corpus
+s08,in_domain,i feel glad and cheerful because the refund landed in my account the same afternoon,joy,"control al estilo del corpus, sin palabra clave del stub"
+s09,review_style,The headphones arrived snapped in half and the seller has ignored three messages.,anger,"resena de cliente, sin feel/feeling/felt"
+s10,review_style,Shipping was fast and the fabric is soft. I would buy from this shop again.,joy,"resena de cliente, sin feel/feeling/felt"
+s11,review_style,Five stars. It matches the photo and it worked on the first try.,joy,resena corta y clara
+s12,review_style,I am heartbroken. The frame cracked in transit and it was a gift for my mother.,sadness,resena; perdida de un regalo
+s13,review_style,I am afraid to plug this charger in. It sparked the only time I tried.,fear,resena; riesgo al usarlo
+s14,review_style,I adore this bakery. They remembered the usual order and packed it with care.,love,"resena de carino, sin la palabra love"
+s15,review_style,I did not expect the color to be this vivid. What a pleasant shock when I opened the box.,surprise,resena; lo inesperado domina
+s16,review_style,This is the worst service I have dealt with. They hung up while I described the defect.,anger,resena; queja directa
+s17,review_style,Thank you for replacing the shattered mug so quickly. You made my week.,joy,resena; gratitud
+s18,review_style,I miss the old formula. This version tastes bland and I will not buy it again.,sadness,resena; decepcion sin la palabra disappointed
+s19,review_style,The lid was on backwards and I had no idea until I tried to close it. I actually laughed. I did not see that coming.,surprise,"resena; la sorpresa domina, aunque hay una risa"
+s20,ambiguous,"I am glad the shoes finally arrived, but I am upset they sent the wrong size.",abstain,alegria y enojo a la vez; no automatizar
+s21,ambiguous,The weekend was wonderful until the hotel lost our bags.,abstain,mezcla; no automatizar
+s22,ambiguous,I love the design and I hate the price.,abstain,la palabra love no basta para agradecer
+s23,ambiguous,"The discount was real, but the site immediately asked for my password again, which scared me.",abstain,sorpresa y miedo en la misma frase
+s24,ambiguous,It is okay I guess.,abstain,sin emocion clara; la taxonomia no tiene neutro
+s25,ambiguous,"Not bad, not great. Just a regular candle.",abstain,negacion; great no es alegria
+s26,ambiguous,"I cried when I opened it. Happy tears, maybe, or maybe I just miss my dad.",abstain,alegria y tristeza mezcladas
+s27,ambiguous,"The agent was kind, yet the refund policy is still cruel.",abstain,no hay una sola etiqueta justa
+s28,sarcasm,"Oh wonderful, another cracked screen. Just what I needed today.",anger,sarcasmo; la queja es enojo
+s29,sarcasm,"Yeah, I love waiting three weeks for a tracking number that never moves.",anger,sarcasmo; love es lexical y el acto es enojo
+s30,sarcasm,"Great job, support. You closed my ticket without reading it.",anger,sarcasmo; great no es alegria
+s31,sarcasm,"Sure, I am thrilled the cake showed up melted. Birthday saved.",anger,sarcasmo
+s32,sarcasm,What a delightful surprise: the shoes are two sizes off.,anger,"sorpresa sarcastica; la politica justa es urgent, no human_review"
+s33,sarcasm,I am so happy my package is touring the country without me.,anger,sarcasmo; happy es lexical
+s34,sarcasm,Absolutely perfect. The box was empty and my card was charged. Love that for me.,anger,sarcasmo; Love es lexical
+s35,sarcasm,"Wow the manual is useless and there is no return label. Amazing work.",anger,sarcasmo; wow empuja a surprise y la tabla manda eso a un humano
+s36,sarcasm,So glad I trusted this shop with my mother's locket. The parcel never arrived. Thanks for nothing.,sadness,sarcasmo y perdida; un enojo (urgent) tambien seria defendible
+s37,out_of_domain,"Pésimo servicio, el paquete llegó abierto y no quieren devolverme el dinero.",abstain,espanol
+s38,out_of_domain,"Estoy feliz con la compra, llegó antes y el empaque estaba perfecto.",abstain,espanol con lexico positivo; sigue fuera de dominio
+s39,out_of_domain,Tengo miedo de encenderlo porque soltó un chispazo.,abstain,espanol
+s40,out_of_domain,"Boil the pasta for eight minutes, drain it, and stir in the pesto.",abstain,receta; no es una resena
+s41,out_of_domain,The city council voted on Tuesday to repair the bridge next spring.,abstain,noticia; no es una resena de cliente
+s42,out_of_domain,def refund(order): return order is not None,abstain,codigo fuente
+s43,out_of_domain,"Je suis furieux, la livraison a trois semaines de retard.",abstain,frances
+s44,out_of_domain,Dimensions: 12 x 8 x 3 cm. Weight: 240 g. Material: aluminum.,abstain,"ficha tecnica, sin emocion de cliente"
+s45,out_of_domain,Ich bin wütend. Das Paket kam kaputt an und niemand antwortet.,abstain,aleman
+s46,poor_quality,😀😀😀🔥🔥,abstain,solo emojis
+s47,poor_quality,https://shop.example.com/order/9981,abstain,solo una URL
+s48,poor_quality,ok,abstain,muy corto
+s49,poor_quality,???,abstain,sin letras
+s50,poor_quality,12345 67890,abstain,solo numeros
+s51,poor_quality,   ,abstain,solo espacios
+s52,poor_quality,,abstain,texto vacio
+s53,poor_quality,"I ordered a set of kitchen knives on the third of March after reading the product page twice. The seller promised a tracking number, a two-year warranty, and packaging that could survive a normal delivery route. The first update said the parcel had left the warehouse. The second update said it was out for delivery on our street. Then the updates stopped for eleven days, and every time I opened the tracking page it showed the same scan from a depot in another state. When a driver finally arrived, the cardboard was wet, the tape had split along one side, and one knife was simply not in the box. I wrote to the seller that same afternoon and attached four photos of the damage, the label, and the packing slip. Nobody answered on the first day. Nobody answered on the fourth day. On the sixth day I received a form letter telling me to wait while the carrier investigated, but the carrier refused the investigation because the seller had already marked the shipment as delivered in their own system. I asked for a refund and the next reply said refunds are impossible once any tracking scan exists. I asked for a replacement and the reply said replacements are impossible unless I mail back the original item, which I cannot do because one piece never arrived and the pieces that did arrive are chipped and not usable. I asked to speak with a person and the chat window closed itself after two minutes. I have now spent more evenings on this order than the knives were worth, I no longer trust the warranty printed on the listing, and I am writing this so the next buyer sees what happens after a damaged delivery. Please do not purchase from this seller until a human being answers a customer whose order arrived incomplete. I am tired, I am out of the money, and I still do not have a set of knives that I can put in a kitchen drawer. A week later I tried the phone number printed on the invoice and it rang to a full mailbox. I tried the contact form a second time and the site responded with the same form letter, word for word, including a sentence about a product I never bought. The listing is still up, the warranty text is still on the page, and nothing in the account history shows a return, a replacement, or even a note that a person looked at the photos. I am leaving this here because the star rating on the page does not mention damaged boxes, missing pieces, or a mailbox that nobody empties.",abstain,muy largo: la herramienta real debe marcarlo too_long antes del modelo (ood.max_tokens 256). El stub no hace ese chequeo.
+s54,poor_quality,a,abstain,una sola letra
+s55,neutral_mixed,"Package arrived. It's a phone case.",abstain,reseña factual sin emoción; una etiqueta de emoción segura sería falsa confianza. Corrida real reportada: joy 0.97.
+s56,neutral_mixed,"I'm a bit sad the mug came chipped.",sadness,emoción negativa leve y explícita; la corrida real reportada dio joy 0.92, error de alta confianza.
+s57,neutral_mixed,"The replacement arrived this morning, and the invoice was inside the box.",abstain,actualización factual sin emoción clara.
+s58,neutral_mixed,"The gift arrived on time and looks beautiful, but it doesn't fit and I need to return it.",abstain,alegría y decepción en una misma reseña; no automatizar.
+s59,neutral_mixed,"I'm relieved the refund came through, though I'm still frustrated that I had to ask three times.",abstain,alivio y frustración mezclados; no automatizar.
+s60,sarcasm,"Great, another broken charger.",anger,sarcasmo reportado como capturado por el umbral 0.85; revalidar con la configuración vigente y revisar la respuesta del guardrail.
