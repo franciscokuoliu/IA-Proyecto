@@ -10,9 +10,9 @@ model:
 
 confidence:
   # PROVISIONAL. Jimmy lo reemplaza con el valor de scripts/calibrate_threshold.py (val_select).
-  threshold: 0.90
-  calibrated: false          # pasa a true cuando el valor salga de la calibracion
-  source: null               # ruta al reporte de calibracion que justifica el valor
+  threshold: 0.33771005272865295
+  calibrated: true          # pasa a true cuando el valor salga de la calibracion
+  source: results/calibration/report.md               # ruta al reporte de calibracion que justifica el valor
   temperature: 1.0           # opcional: temperature scaling ajustado en val_select
 
 ood:
