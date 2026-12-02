@@ -60,6 +60,7 @@ GROUPS = (
     "in_domain",
     "review_style",
     "ambiguous",
+    "neutral_mixed",
     "sarcasm",
     "out_of_domain",
     "poor_quality",

@@ -77,6 +77,10 @@ class TestScenarios(unittest.TestCase):
         self.assertTrue(any(ch > "\u007f" for text in texts for ch in text))
         self.assertTrue(any("😀" in text for text in texts))
         self.assertTrue(any(row["group"] == "sarcasm" for row in self.rows))
+        neutral_mixed = [row for row in self.rows if row["group"] == "neutral_mixed"]
+        self.assertEqual(len(neutral_mixed), 5)
+        self.assertEqual(sum(row["expected"] == "abstain" for row in neutral_mixed), 4)
+        self.assertTrue(any(row["expected"] == "sadness" for row in neutral_mixed))
 
     def test_not_the_skeleton_examples(self):
         norms = {rv.normalize(row["text"]) for row in self.rows}

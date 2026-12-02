@@ -74,7 +74,7 @@ Si las 4 pruebas pasan, ya puedes trabajar. Mientras la herramienta real no est�
 | Jimmy | `scripts/calibrate_threshold.py` (pasos en el encabezado) | El umbral está en `config/tool.yaml` con `calibrated: true` y la curva riesgo-cobertura en `results/calibration/`; el XAI de DistilBERT está en `IA-Proyecto-Etapa2/results/xai/distilbert/seed_1337/` |
 | Fran | `validation/scenarios.csv` (reemplazar las 3 filas de ejemplo) y luego `scripts/run_validation.py` | 40 a 60 escenarios en todos los grupos; `validation/results.csv` y `validation/report.md` generados; `docs/etica_sesgos.md` con evidencia |
 
-Grupos de escenarios: `in_domain`, `review_style`, `ambiguous`, `sarcasm`, `out_of_domain`, `poor_quality`. En `expected` va una etiqueta o `abstain` (el agente debe mandarlo a un humano).
+Grupos de escenarios: `in_domain`, `review_style`, `ambiguous`, `neutral_mixed`, `sarcasm`, `out_of_domain`, `poor_quality`. En `expected` va una etiqueta o `abstain` (el agente debe mandarlo a un humano). `neutral_mixed` mide explícitamente la falta de una clase neutral y las reseñas con emociones mezcladas.
 
 Jimmy ya tiene el checkpoint en su máquina, así que puede empezar sin esperar a nadie. Fran no necesita el modelo: programa contra el Contrato B con el stub.
 
@@ -118,7 +118,19 @@ EMOTION_TOOL_STUB=1 python -m unittest discover -s IA-Proyecto-Etapa3/tests -t I
 $env:EMOTION_TOOL_STUB = "1"; python -m unittest discover -s IA-Proyecto-Etapa3/tests -t IA-Proyecto-Etapa3 -v
 ```
 
-Con el stub verifican la forma de los contratos. Cuando la herramienta real exista, se corren sin `EMOTION_TOOL_STUB`.
+Con el stub verifican la forma de los contratos. Para validar el modelo y agente reales, asegúrate de tener el checkpoint DistilBERT y Ollama disponibles y corre sin `EMOTION_TOOL_STUB`.
+
+Para generar la validación real en la Mac (con Ollama y el checkpoint DistilBERT disponibles), desde la raíz:
+
+```bash
+unset EMOTION_TOOL_STUB
+export OLLAMA_HOST=http://localhost:11434
+export OLLAMA_MODEL=qwen2.5:7b
+export AGENT_PRIVACY=1
+python IA-Proyecto-Etapa3/scripts/run_validation.py
+```
+
+Esto sobrescribe `IA-Proyecto-Etapa3/validation/results.csv` y `report.md`; no uses `EMOTION_TOOL_STUB=1` para cifras del reporte. `AGENT_PRIVACY=1` evita guardar el texto original de cada escenario en los logs del agente.
 
 ## Reglas que no cambian
 

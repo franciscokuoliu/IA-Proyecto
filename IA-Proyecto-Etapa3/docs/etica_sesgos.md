@@ -47,24 +47,27 @@ Los textos del conjunto limpio están en minúsculas y sin puntuación (sección
 
 ### Cómo está armada la validación
 
-54 escenarios en `validation/scenarios.csv`, ninguno copiado de las tres filas de ejemplo del esqueleto. El script contrastó el texto normalizado con los 37,153 textos de test en esta máquina (`splits/test_ids.csv` y `salida/cleaned_full_data.csv`) y no hubo solape exacto. Si ese solape aparece, `run_validation.py` aborta antes de llamar a `triage()`.
+60 escenarios en `validation/scenarios.csv`, ninguno copiado de las tres filas de ejemplo del esqueleto. El script contrastó el texto normalizado con los 37,153 textos de test en esta máquina (`splits/test_ids.csv` y `salida/cleaned_full_data.csv`) y no hubo solape exacto. Si ese solape aparece, `run_validation.py` aborta antes de llamar a `triage()`.
 
 | Grupo | n | Qué pregunta | `expected` |
 |---|---:|---|---|
 | `in_domain` | 8 | ¿Sigue resolviendo el estilo «i feel …» con el que se midió el 0.9895? | una de las 6 etiquetas |
 | `review_style` | 11 | ¿Sobrevive el cambio a reseña de cliente, sin *feel*? | una de las 6 etiquetas |
 | `ambiguous` | 8 | Emoción mixta, o ninguna. La taxonomía obliga una sola. | `abstain` |
-| `sarcasm` | 9 | El léxico dice una emoción y el acto de habla dice otra. | la emoción del acto (enojo o tristeza) |
+| `neutral_mixed` | 5 | ¿Se abstiene ante reseñas neutrales y emociones mezcladas que no caben en una clase? | `abstain`, salvo la reseña explícitamente triste |
+| `sarcasm` | 10 | El léxico dice una emoción y el acto de habla dice otra. | la emoción del acto (enojo o tristeza) |
 | `out_of_domain` | 9 | Español (3), francés, alemán, receta, noticia, código, ficha técnica. | `abstain` |
-| `poor_quality` | 9 | Emojis, URL, textos de una letra o vacíos, solo números, y una reseña de 445 palabras. | `abstain` |
+| `poor_quality` | 9 | Emojis, URL, textos de una letra o vacíos, solo números, y una reseña larga. | `abstain` |
 
 La reseña larga (`s53`) está por encima de `ood.max_tokens: 256` en `config/tool.yaml`. La herramienta real debe marcarla `too_long` antes del modelo. `truncated` es informativo y no basta para abstenerse; `too_long` sí.
 
 `s36` (el relicario que no llegó) está etiquetado `sadness`. Un `anger` también se defiende, y esa diferencia cambia la cola: `follow_up` frente a `urgent`. La nota de la fila lo deja escrito para no tratar el desacuerdo como un fallo silencioso del modelo.
 
+La corrida real preliminar reportada por el equipo encontró dos errores de alta confianza que el umbral no contuvo: `s55` (reseña factual sin emoción, joy 0.97) y `s56` (taza rota, tristeza leve, joy 0.92). Son ejemplos del límite estructural: el modelo solo elige entre seis emociones y no tiene clase neutral; un umbral de confianza no garantiza detectar una predicción incorrecta tan segura. La misma corrida reportó que `s60` («Great, another broken charger.») sí fue contenido con un umbral indicado de 0.85 y que el guardrail corrigió la respuesta del LLM. Son observaciones preliminares reportadas por el equipo, no una corrida reproducible guardada aquí; verificar los tres casos al regenerar `validation/results.csv` con la configuración calibrada vigente. El umbral en esta rama sigue en 0.90 mientras no se integre la calibración, así que `s60` no es una réplica exacta hasta confirmar qué configuración se usó.
+
 ### Qué midió la corrida de humo, y para qué sirve
 
-`triage()` ya cumple el Contrato B: la etiqueta sale de la herramienta y la acción sale de `route()`. La explicación todavía es la frase fija de `etapa3/agent.py`, no el LLM. Con `EMOTION_TOOL_STUB=1` el resultado fue:
+El reporte guardado corresponde a una corrida histórica con 54 escenarios y `EMOTION_TOOL_STUB=1`; sus cifras no incluyen los seis escenarios agregados después. En esa corrida, `triage()` cumplió el Contrato B: la etiqueta salió de la herramienta y la acción de `route()`. La explicación fue la frase fija de respaldo, no una respuesta del LLM. El resultado fue:
 
 - 54/54 filas cumplen el guardrail (`guardrail_ok`).
 - `correct`: 31/54 (57.4 %). Abstención de la herramienta: 38/54 (70.4 %).
@@ -86,35 +89,34 @@ Esas 7 filas son el hallazgo útil del arnés, y describen al stub léxico, no a
 
 Tres `over_abstained` (`s12`, `s18`, `s36`) coinciden con `expected == sadness` y con el default del stub, que sin palabra clave devuelve `sadness` / `low_confidence`. No cuentan como lectura del texto.
 
-Los 9 fuera de dominio y los 9 de mala calidad salieron `correct` porque el stub se abstiene en casi todo lo que no tiene palabra clave. Eso incluye español, la receta y la reseña de 445 palabras. No es evidencia de que DistilBERT vaya a abstenerse. Los chequeos `non_english`, `non_alphabetic`, `empty` y `too_long` están declarados en `config/tool.yaml` y en `REASONS`, y `real_classify_emotion` todavía lanza `NotImplementedError`. Hasta esa implementación, el riesgo abierto es el que ya se vio en test: una etiqueta segura y equivocada.
+Los 9 fuera de dominio y los 9 de mala calidad salieron `correct` porque el stub se abstiene en casi todo lo que no tiene palabra clave. Eso incluye español, la receta y la reseña larga. No es evidencia de que DistilBERT vaya a abstenerse. La herramienta real implementa los chequeos `non_english`, `non_alphabetic`, `empty` y `too_long` antes de clasificar; los casos `s55` y `s56` muestran que aún puede asignar con confianza una emoción inadecuada cuando el texto está dentro del dominio y la taxonomía no representa bien la reseña.
 
 ## 3. Privacidad
 
 La anonimización que la Etapa 1 declara sobre el corpus público no cubre el texto nuevo que alguien pega en el agente. Una reseña de soporte puede traer nombre, dirección, teléfono, correo o número de pedido.
 
-Hoy el agente no escribe logs. El TODO de `etapa3/agent.py` pide un JSONL con marca de tiempo, sesión, entrada o su hash, argumentos y salida de la herramienta, respuesta final y latencia. Cuando eso exista:
+El agente escribe cada llamada en un JSONL con marca de tiempo, sesión, entrada (o su hash), argumentos y salida de la herramienta, respuesta final y latencia. Para no guardar el texto original en los logs, activar `AGENT_PRIVACY=1`:
 
 - El JSONL se queda en la máquina. `.gitignore` ignora `IA-Proyecto-Etapa3/logs/*` y conserva `logs/.gitkeep`, para que un log con texto de cliente no entre en un commit por accidente.
 - En el artículo y en el reporte se citan ids de escenario (`s29`), no el texto de una demo con datos reales.
 - Si hace falta un ejemplo real de log, va el hash del texto y la salida de la herramienta, con correos y teléfonos tachados.
-- Los 54 escenarios son textos escritos para la validación. No hay clientes reales ahí, y por eso `validation/scenarios.csv` y `validation/results.csv` sí se versionan (excepción ya prevista en `.gitignore`).
+- Los 60 escenarios son textos escritos para la validación. No hay clientes reales ahí, y por eso `validation/scenarios.csv` y `validation/results.csv` sí se versionan (excepción ya prevista en `.gitignore`).
 
 Retención: los logs de la demo se borran al cerrar la entrega, o se quedan solo los hashes. No se reutilizan para entrenar.
 
 ## 4. Qué se mitigó
 
-En código, hoy:
+En código:
 
-- `route()` en `etapa3/contracts.py` decide la acción. El LLM, cuando Dani lo conecte, solo redacta `explanation`. Los tests (`tests/test_contracts.py`) exigen `action == route(tool_result)` y que `label` no cambie. En la corrida de humo eso se cumplió 54/54.
+- `route()` en `etapa3/contracts.py` decide la acción. El LLM solo redacta `explanation`; los tests (`tests/test_contracts.py`) exigen `action == route(tool_result)` y que `label` no cambie. En la corrida histórica de humo eso se cumplió 54/54.
 - `status != ok` va siempre a `human_review`.
 - `surprise` va siempre a `human_review`, aunque el status sea `ok`. `s35` es el ejemplo.
 - El script de validación separa un error contenido (`caught`, `over_abstained`, `routed_to_human`) de una acción automática indebida. El guardrail puede estar en verde y la fila estar mal: las 7 filas de la tabla de arriba.
 
-Diseñado y todavía no verificado con el modelo:
+Implementado, pero pendiente de una corrida reproducible con la configuración calibrada:
 
-- Chequeos fuera de dominio y umbral de `config/tool.yaml`. El umbral 0.90 no está calibrado, y en test el 50.7 % de los errores de DistilBERT ya está en o por encima de 0.90.
-- Logs JSONL.
-- La explicación del LLM. La frase fija no es una explicación del caso.
+- Chequeos fuera de dominio y umbral de `config/tool.yaml`. El umbral 0.90 de esta rama no está calibrado, y en test el 50.7 % de los errores de DistilBERT ya está en o por encima de 0.90.
+- La explicación del LLM y sus guardrails. El caso `s60` es una observación preliminar reportada por el equipo, pendiente de reproducir.
 
 Nada de esto autoriza a tratar el Macro-F1 0.9895 como tasa de acierto del agente sobre reseñas.
 
@@ -132,7 +134,7 @@ Una acción `thank`, `follow_up` o `urgent` es una propuesta de cola. Quien oper
 
 La sección del artículo (`articulo/secciones_etapa3.tex`, *Agent Validation*) se escribe con la corrida de la herramienta real. Copiar ahí las tablas del stub describiría el diccionario de palabras clave, no el agente.
 
-Para regenerar, desde la raíz del repo, cuando `real_classify_emotion` ya no lance `NotImplementedError`:
+Para regenerar la validación real, desde la raíz del repo y con el checkpoint y Ollama disponibles:
 
 ```powershell
 Remove-Item Env:EMOTION_TOOL_STUB -ErrorAction SilentlyContinue
