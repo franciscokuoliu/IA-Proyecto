@@ -8,10 +8,14 @@ El stub devuelve salidas falsas pero con la forma exacta del Contrato A (etapa3/
 """
 from __future__ import annotations
 
+import functools
+import json
 import math
 import os
+import sys
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 from etapa3.contracts import LABELS, ToolResult
@@ -57,14 +61,75 @@ def stub_classify_emotion(text: str) -> ToolResult:
             "entropy": _entropy(probs), "status": status, "reasons": reasons}
 
 
+# --------------------------------------------------------------------------- modelo
+REPO = ETAPA3.parent
+ETAPA2 = REPO / "IA-Proyecto-Etapa2"
+
+
+class ModelError(RuntimeError):
+    pass
+
+
+@functools.lru_cache(maxsize=1)
+def load_model():
+    """Carga DistilBERT una sola vez por proceso y devuelve (model, tokenizer, device, max_len).
+
+    Reutiliza el constructor del arnes de la Etapa 2 (src/harness/torch_train.py:_load_model), asi que
+    el modelo desplegado se arma con el mismo codigo que el evaluado. Despues carga trainable.pt con
+    las mismas comprobaciones que IA-Proyecto-Etapa2/scripts/xai.py:load_encoder.
+    """
+    import torch
+    from transformers import AutoTokenizer
+
+    if str(ETAPA2) not in sys.path:  # el arnes se importa como "src.harness" desde IA-Proyecto-Etapa2
+        sys.path.insert(0, str(ETAPA2))
+    from src.harness.torch_train import _load_model, pick_device
+
+    cfg = load_config()["model"]
+    ckpt = REPO / cfg["checkpoint"]
+    if not ckpt.exists():
+        raise ModelError(f"No existe el checkpoint {ckpt}. Pedirlo al equipo (no esta en git).")
+    info = json.loads((ckpt.parent / "model_info.json").read_text(encoding="utf-8"))
+    if list(info["labels"]) != list(LABELS):
+        raise ModelError("Las etiquetas del checkpoint no coinciden con labels.json.")
+
+    tokenizer = AutoTokenizer.from_pretrained(info["model_id"])
+    model, _, _ = _load_model("encoder", info["model_id"], len(LABELS), dict(enumerate(LABELS)),
+                              {n: i for i, n in enumerate(LABELS)}, None, None, tokenizer)
+    state = torch.load(ckpt, map_location="cpu", weights_only=True)
+    result = model.load_state_dict(state, strict=False)
+    params = {n for n, _ in model.named_parameters()}
+    if result.unexpected_keys:
+        raise ModelError(f"El checkpoint no es de {info['model_id']}: claves inesperadas {result.unexpected_keys[:3]}")
+    missing = [k for k in result.missing_keys if k in params]
+    if missing:
+        raise ModelError(f"El checkpoint no cubre todos los parametros: faltan {missing[:3]}")
+    model.eval()
+    return model, tokenizer, pick_device(torch), int(cfg["max_len"])
+
+
+def predict_proba(texts: list[str], batch_size: int = 64) -> np.ndarray:
+    """Probabilidades (n, 6) en el orden de LABELS. Tokeniza igual que el arnes (max_len, truncado
+    a la derecha, padding dinamico). La comparten la herramienta, la calibracion y la verificacion."""
+    import torch
+
+    model, tokenizer, device, max_len = load_model()
+    blocks = []
+    with torch.no_grad():
+        for start in range(0, len(texts), batch_size):
+            enc = tokenizer(list(texts[start:start + batch_size]), truncation=True, max_length=max_len,
+                            padding=True, return_tensors="pt").to(device)
+            logits = model(**enc).logits.float().cpu()
+            blocks.append(torch.softmax(logits, dim=-1).numpy())
+    return np.concatenate(blocks, axis=0) if blocks else np.zeros((0, len(LABELS)))
+
+
 # --------------------------------------------------------------------------- real
 def real_classify_emotion(text: str) -> ToolResult:
     """Version real. TODO (Dani, Fase 1):
 
-    1. Cargar el modelo UNA vez (cache a nivel de modulo), reutilizando la logica de
-       IA-Proyecto-Etapa2/scripts/xai.py:load_encoder (misma reconstruccion que el arnes).
-       Checkpoint: IA-Proyecto-Etapa2/results/distilbert/seed_1337/model/trainable.pt (no versionado).
-    2. Dispositivo: cuda > mps > cpu.
+    1. HECHO: load_model() y predict_proba() (verificado con scripts/verify_tool.py).
+    2. HECHO: dispositivo cuda > mps > cpu (pick_device del arnes).
     3. Tokenizar igual que la Etapa 2: max_len=64, truncado a la derecha. Si se trunca, agregar "truncated".
     4. Chequeos fuera de dominio ANTES del modelo (config/tool.yaml, seccion ood).
     5. softmax -> probabilities, max_prob, entropy. Si max_prob < threshold -> "low_confidence".

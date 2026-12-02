@@ -1,0 +1,12 @@
+{
+  "n": 37153,
+  "device": "mps",
+  "seconds": 59.58,
+  "label_agreement": 1.0,
+  "label_mismatches": 0,
+  "max_abs_prob_diff": 0.00886160135269165,
+  "mean_abs_prob_diff": 1.7441607423266674e-06,
+  "prob_tol": 0.01,
+  "sample_seed": 42,
+  "mismatch_examples": []
+}
