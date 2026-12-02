@@ -16,7 +16,15 @@ confidence:
   temperature: 1.0           # opcional: temperature scaling ajustado en val_select
 
 ood:
-  # PROVISIONALES (Dani). Justificar con scripts/token_lengths.py de la Etapa 2.
-  max_tokens: 256            # mas que esto se marca too_long
-  min_alpha_ratio: 0.5       # fraccion minima de caracteres alfabeticos
-  language: en
+  # Medidos el 2026-12-01 (Dani), nunca en test:
+  # - Longitud: en una muestra de 32 000 textos de train, p99 = 58 tokens y maximo = 86; ninguno pasa
+  #   de 128. Arriba de 128 el modelo veria menos de la mitad del texto (max_len = 64).
+  max_tokens: 128
+  # - Letras: el corpus es 100% letras; resenas reales con puntuacion y numeros dan ~0.7
+  #   ("5 stars!!! Great" = 0.71). 0.5 atrapa emojis y simbolos sin castigar resenas normales.
+  min_alpha_ratio: 0.5
+  # - Idioma (lingua): con menos de 3 palabras no hay evidencia suficiente para juzgar.
+  #   Falsas alarmas en 2000 textos de val_select: 0.10%.
+  language_min_words: 3
+  candidate_languages: [ENGLISH, SPANISH, FRENCH, GERMAN, PORTUGUESE, ITALIAN, DUTCH, RUSSIAN,
+                        CHINESE, JAPANESE, KOREAN, ARABIC, HINDI, TURKISH, POLISH]
