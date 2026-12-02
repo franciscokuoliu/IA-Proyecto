@@ -24,6 +24,13 @@ SAMPLES = [
 ]
 
 
+class NoToolLLM:
+    """LLM falso que nunca llama a la herramienta: fuerza el guardrail 1 y no necesita Ollama."""
+
+    def chat(self, **kwargs):
+        return {"message": {"role": "assistant", "content": "ok"}}
+
+
 class TestContracts(unittest.TestCase):
     def test_labels_match_etapa2(self):
         self.assertEqual(LABELS, ("sadness", "joy", "love", "anger", "fear", "surprise"))
@@ -36,7 +43,7 @@ class TestContracts(unittest.TestCase):
     def test_triage_contract(self):
         for text in SAMPLES:
             with self.subTest(text=text[:30]):
-                check_triage_result(triage(text))
+                check_triage_result(triage(text, client=NoToolLLM(), log=False))
 
     def test_guardrail_routes_unsure_to_human(self):
         for status in ("low_confidence", "out_of_domain"):

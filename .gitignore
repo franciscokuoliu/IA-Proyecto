@@ -93,6 +93,7 @@ IA-Proyecto-Etapa2/results/throughput/
 
 # Etapa 3: los escenarios y resultados de validacion son CSV y SI se versionan (evidencia de la rubrica)
 !IA-Proyecto-Etapa3/validation/*.csv
+!IA-Proyecto-Etapa3/demo/*.csv
 # Etapa 3: los logs del agente pueden llevar texto de clientes. No versionarlos.
 IA-Proyecto-Etapa3/logs/*
 !IA-Proyecto-Etapa3/logs/.gitkeep

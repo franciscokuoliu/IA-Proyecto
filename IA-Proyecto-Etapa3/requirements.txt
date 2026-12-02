@@ -2,4 +2,6 @@
 -r ../IA-Proyecto-Etapa2/requirements.txt
 pyyaml>=6.0
 ollama>=0.4
-# TODO (Dani): detector de idioma para los chequeos fuera de dominio (langdetect o lingua), justificar la eleccion.
+# Detector de idioma para los chequeos fuera de dominio. Se eligio lingua sobre langdetect porque es
+# mas preciso en textos cortos (resenas, tuits) y es determinista; costo: instalacion mas pesada.
+lingua-language-detector>=2.0
