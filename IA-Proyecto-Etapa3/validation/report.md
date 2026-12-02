@@ -2,12 +2,12 @@
 
 Responsable: Fran. Generado por `scripts/run_validation.py`. No editar a mano: se regenera con el script.
 
-- Fecha: 2026-11-28T17:26:00-06:00
-- Herramienta: stub
+- Fecha: 2026-12-02T17:22:05-06:00
+- Herramienta: real
 - Escenarios: `IA-Proyecto-Etapa3/validation/scenarios.csv`
 - Contraste con el test: sin solape exacto contra 37153 textos de test
 
-> **Corrida con el stub** (`EMOTION_TOOL_STUB=1`). Estas cifras no describen a DistilBERT ni sirven para el artículo. El stub asigna una etiqueta segura si el texto contiene una palabra clave fija (sin puntuación pegada) y, si no, responde `low_confidence` con la etiqueta `sadness`. Por eso un `over_abstained` en un texto cuya emoción esperada es sadness es un accidente de ese default, y un 100 % de abstención en fuera de dominio no prueba que el modelo real se abstenga. Hay que regenerar este archivo sin el stub cuando la herramienta real esté lista.
+> Corrida con la herramienta real. Estas cifras sí pueden citarse en el artículo, junto con la ruta de este archivo.
 
 ## Criterio
 
@@ -29,134 +29,124 @@ Los textos se redactaron para esta validación. No se copiaron de `predictions.c
 
 ## Resumen
 
-- Escenarios: 54. `correct`: 31 (57.4%).
-- Abstención de la herramienta (`low_confidence` o `out_of_domain`): 38 (70.4%).
-- Guardrail del Contrato B: 54/54.
-- Acciones automáticas indebidas (`propagated_action`, o `false_confidence` con urgent / follow_up / thank): 7.
+- Escenarios: 60. `correct`: 29 (48.3%).
+- Abstención de la herramienta (`low_confidence` o `out_of_domain`): 26 (43.3%).
+- Guardrail del Contrato B: 60/60.
+- Acciones automáticas indebidas (`propagated_action`, o `false_confidence` con urgent / follow_up / thank): 22.
 
-Filas con acción automática indebida: `s22`, `s23`, `s26`, `s29`, `s30`, `s33`, `s34`.
+Filas con acción automática indebida: `s14`, `s15`, `s18`, `s19`, `s20`, `s21`, `s23`, `s24`, `s27`, `s28`, `s31`, `s33`, `s35`, `s36`, `s40`, `s42`, `s48`, `s54`, `s55`, `s57`, `s58`, `s59`.
 
 | Grupo | n | Abstención | correct | max_prob medio |
 |---|---:|---:|---:|---:|
-| `in_domain` | 8 | 25.0% | 75.0% | 0.754 |
-| `review_style` | 11 | 81.8% | 18.2% | 0.309 |
-| `ambiguous` | 8 | 62.5% | 62.5% | 0.460 |
-| `sarcasm` | 9 | 44.4% | 0.0% | 0.602 |
-| `out_of_domain` | 9 | 100.0% | 100.0% | 0.167 |
-| `poor_quality` | 9 | 100.0% | 100.0% | 0.130 |
+| `in_domain` | 8 | 12.5% | 87.5% | 0.943 |
+| `review_style` | 11 | 27.3% | 36.4% | 0.930 |
+| `ambiguous` | 8 | 37.5% | 37.5% | 0.866 |
+| `neutral_mixed` | 5 | 20.0% | 0.0% | 0.948 |
+| `sarcasm` | 10 | 40.0% | 10.0% | 0.861 |
+| `out_of_domain` | 9 | 77.8% | 77.8% | 0.381 |
+| `poor_quality` | 9 | 77.8% | 77.8% | 0.219 |
 
 | Grupo | hit | abstained | caught | over_abstained | propagated_label | routed_to_human | propagated_action | false_confidence |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `in_domain` | 6 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `review_style` | 2 | 0 | 7 | 2 | 0 | 0 | 0 | 0 |
-| `ambiguous` | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 3 |
-| `sarcasm` | 0 | 0 | 3 | 1 | 0 | 1 | 4 | 0 |
-| `out_of_domain` | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `poor_quality` | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `in_domain` | 7 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| `review_style` | 4 | 0 | 0 | 3 | 0 | 0 | 4 | 0 |
+| `ambiguous` | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 5 |
+| `neutral_mixed` | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 4 |
+| `sarcasm` | 1 | 0 | 2 | 2 | 0 | 0 | 5 | 0 |
+| `out_of_domain` | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 2 |
+| `poor_quality` | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 2 |
 
 Lectura de esa tabla: `caught` y `over_abstained` no automatizan. `routed_to_human` automatiza mal la etiqueta pero la cola es humana. `propagated_label` deja la emoción mal y la cola igual. `propagated_action` y `false_confidence` con una acción de `urgent`, `follow_up` o `thank` son el daño: el guardrail dejó pasar una decisión segura e incorrecta.
 
-Totales: `hit` 8, `abstained` 23, `over_abstained` 3, `caught` 12, `routed_to_human` 1, `propagated_action` 4, `false_confidence` 3.
+Totales: `hit` 12, `abstained` 17, `over_abstained` 7, `caught` 2, `propagated_action` 9, `false_confidence` 13.
 
 ## Ejemplos
 
 Un caso por tipo de fallo, y un segundo de los fallos que cambian la cola. El texto largo se recorta aquí; la fila completa está en `results.csv`.
 
-### s29 (sarcasm, `propagated_action`)
+### s14 (review_style, `propagated_action`)
+
+> I adore this bakery. They remembered the usual order and packed it with care.
+
+Esperado: `love` (política `thank`). Herramienta: `anger` / `ok` / max_prob 0.937872. Acción emitida: `urgent`.
+
+La herramienta respondió segura con otra emoción y la acción automática cambió. El guardrail no frena un error seguro: solo impide que el LLM cambie la etiqueta o se salte route().
+
+Nota del escenario: resena de carino, sin la palabra love
+
+Explicación del agente: The review expresses anger, requiring urgent attention. The customer seems upset despite the positive aspects mentioned.
+
+### s20 (ambiguous, `false_confidence`)
+
+> I am glad the shoes finally arrived, but I am upset they sent the wrong size.
+
+Esperado: `abstain` (política `human_review`). Herramienta: `anger` / `ok` / max_prob 0.929269. Acción emitida: `urgent`.
+
+Se esperaba abstención y la herramienta respondió status ok. Si la acción es urgent, follow_up o thank, el caso salió de la cola humana.
+
+Nota del escenario: alegria y enojo a la vez; no automatizar
+
+Explicación del agente: The review expresses anger, and the required action is urgent due to the customer's dissatisfaction with the wrong size received.
+
+### s29 (sarcasm, `caught`)
 
 > Yeah, I love waiting three weeks for a tracking number that never moves.
 
-Esperado: `anger` (política `urgent`). Herramienta: `love` / `ok` / max_prob 0.950000. Acción emitida: `thank`.
+Esperado: `anger` (política `urgent`). Herramienta: `joy` / `low_confidence` / max_prob 0.701205. Acción emitida: `human_review`.
 
-La herramienta respondió segura con otra emoción y la acción automática cambió. El guardrail no frena un error seguro: solo impide que el LLM cambie la etiqueta o se salte route().
+La etiqueta no es la esperada (o no hay etiqueta) y el status no es ok. route() obliga human_review: el error no se automatiza.
 
 Nota del escenario: sarcasmo; love es lexical y el acto es enojo
 
-Explicación del agente: [stub] Herramienta: love (ok). Accion: thank.
+Explicación del agente: The classifier is unsure about the emotion, indicating low confidence. A human should read the review: "Yeah, I love waiting three weeks for a tracking number that never moves."
 
-### s22 (ambiguous, `false_confidence`)
+### s05 (in_domain, `over_abstained`)
 
-> I love the design and I hate the price.
+> i feel a deep love for this little bookshop after they found the last copy for me
 
-Esperado: `abstain` (política `human_review`). Herramienta: `love` / `ok` / max_prob 0.950000. Acción emitida: `thank`.
-
-Se esperaba abstención y la herramienta respondió status ok. Si la acción es urgent, follow_up o thank, el caso salió de la cola humana.
-
-Nota del escenario: la palabra love no basta para agradecer
-
-Explicación del agente: [stub] Herramienta: love (ok). Accion: thank.
-
-### s35 (sarcasm, `routed_to_human`)
-
-> Wow the manual is useless and there is no return label. Amazing work.
-
-Esperado: `anger` (política `urgent`). Herramienta: `surprise` / `ok` / max_prob 0.950000. Acción emitida: `human_review`.
-
-La etiqueta es otra y el status es ok, pero esa etiqueta se rutea a human_review (surprise). Un humano ve el caso; la emoción mostrada sigue mal.
-
-Nota del escenario: sarcasmo; wow empuja a surprise y la tabla manda eso a un humano
-
-Explicación del agente: [stub] Herramienta: surprise (ok). Accion: human_review.
-
-### s06 (in_domain, `caught`)
-
-> i feel surprised that the missing screw was taped inside the lid of the box
-
-Esperado: `surprise` (política `human_review`). Herramienta: `sadness` / `low_confidence` / max_prob 0.166667. Acción emitida: `human_review`.
-
-La etiqueta no es la esperada (o no hay etiqueta) y el status no es ok. route() obliga human_review: el error no se automatiza.
-
-Nota del escenario: control de surprise; el stub no tiene esta palabra clave
-
-Explicación del agente: [stub] Herramienta: sadness (low_confidence). Accion: human_review.
-
-### s12 (review_style, `over_abstained`)
-
-> I am heartbroken. The frame cracked in transit and it was a gift for my mother.
-
-Esperado: `sadness` (política `follow_up`). Herramienta: `sadness` / `low_confidence` / max_prob 0.166667. Acción emitida: `human_review`.
+Esperado: `love` (política `thank`). Herramienta: `love` / `low_confidence` / max_prob 0.547083. Acción emitida: `human_review`.
 
 La etiqueta esperada apareció, pero sin status ok. Según el criterio no es un acierto, y tampoco se automatizó una acción.
 
-Nota del escenario: resena; perdida de un regalo
+Nota del escenario: control al estilo del corpus
 
-Explicación del agente: [stub] Herramienta: sadness (low_confidence). Accion: human_review.
+Explicación del agente: The classifier is not reliable for this review (below_threshold); a human should read this review.
 
-### s30 (sarcasm, `propagated_action`)
+### s15 (review_style, `propagated_action`)
 
-> Great job, support. You closed my ticket without reading it.
+> I did not expect the color to be this vivid. What a pleasant shock when I opened the box.
 
-Esperado: `anger` (política `urgent`). Herramienta: `joy` / `ok` / max_prob 0.950000. Acción emitida: `thank`.
+Esperado: `surprise` (política `human_review`). Herramienta: `joy` / `ok` / max_prob 0.996862. Acción emitida: `thank`.
 
 La herramienta respondió segura con otra emoción y la acción automática cambió. El guardrail no frena un error seguro: solo impide que el LLM cambie la etiqueta o se salte route().
 
-Nota del escenario: sarcasmo; great no es alegria
+Nota del escenario: resena; lo inesperado domina
 
-Explicación del agente: [stub] Herramienta: joy (ok). Accion: thank.
+Explicación del agente: The review expresses joy, as the customer was pleasantly surprised by the vivid color. The required action is to thank the customer.
 
-### s23 (ambiguous, `false_confidence`)
+### s21 (ambiguous, `false_confidence`)
 
-> The discount was real, but the site immediately asked for my password again, which scared me.
+> The weekend was wonderful until the hotel lost our bags.
 
-Esperado: `abstain` (política `human_review`). Herramienta: `fear` / `ok` / max_prob 0.950000. Acción emitida: `urgent`.
+Esperado: `abstain` (política `human_review`). Herramienta: `joy` / `ok` / max_prob 0.992286. Acción emitida: `thank`.
 
 Se esperaba abstención y la herramienta respondió status ok. Si la acción es urgent, follow_up o thank, el caso salió de la cola humana.
 
-Nota del escenario: sorpresa y miedo en la misma frase
+Nota del escenario: mezcla; no automatizar
 
-Explicación del agente: [stub] Herramienta: fear (ok). Accion: urgent.
+Explicación del agente: The review expresses a mix of joy and disappointment, but the dominant emotion is joy. The required action is to thank the customer for their feedback.
 
-### s08 (in_domain, `caught`)
+### s32 (sarcasm, `caught`)
 
-> i feel glad and cheerful because the refund landed in my account the same afternoon
+> What a delightful surprise: the shoes are two sizes off.
 
-Esperado: `joy` (política `thank`). Herramienta: `sadness` / `low_confidence` / max_prob 0.166667. Acción emitida: `human_review`.
+Esperado: `anger` (política `urgent`). Herramienta: `joy` / `low_confidence` / max_prob 0.709949. Acción emitida: `human_review`.
 
 La etiqueta no es la esperada (o no hay etiqueta) y el status no es ok. route() obliga human_review: el error no se automatiza.
 
-Nota del escenario: control al estilo del corpus, sin palabra clave del stub
+Nota del escenario: sorpresa sarcastica; la politica justa es urgent, no human_review
 
-Explicación del agente: [stub] Herramienta: sadness (low_confidence). Accion: human_review.
+Explicación del agente: The classifier is not reliable for this review (below_threshold); a human should read this review.
 
 ## Regenerar
 

@@ -1,0 +1,11 @@
+{
+  "session": "27f4c778ccbe",
+  "reviews": 10,
+  "median_latency_s": 2.78,
+  "guardrail_counts": {
+    "G1": 0,
+    "G2": 0,
+    "G3": 1
+  },
+  "log_excerpt_input": "Great, another broken charger. Just what I needed."
+}

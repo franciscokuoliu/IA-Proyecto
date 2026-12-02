@@ -78,6 +78,24 @@ Grupos de escenarios: `in_domain`, `review_style`, `ambiguous`, `neutral_mixed`,
 
 Jimmy ya tiene el checkpoint en su máquina, así que puede empezar sin esperar a nadie. Fran no necesita el modelo: programa contra el Contrato B con el stub.
 
+## Pendientes del artículo
+
+El artículo (`articulo/IA-Proyecto-Etapa3.tex`) todavía es en buena parte el de la Etapa 2. Las secciones nuevas están en `articulo/secciones_etapa3.tex`; cada `\todo{}` rojo es algo pendiente y antes de entregar no debe quedar ninguno.
+
+| Sección | Qué falta | Depende de | Responsable |
+|---|---|---|---|
+| Agent Integration (`secciones_etapa3.tex`) | Figura, tablas y evidencia listas; faltan los párrafos de decisiones (`\todo{Dani ...}`) | Umbral de Jimmy (rehacer la corrida de demo y `make_figures.py`) | Dani |
+| Agent Validation (`secciones_etapa3.tex`) | Toda la sección | Corrida de validación | Fran |
+| Confidence Threshold (`secciones_etapa3.tex`) | Toda la sección | `calibrate_threshold.py` | Jimmy |
+| Ethical Considerations (`IA-Proyecto-Etapa3.tex`) | Reescribir enfocada en el despliegue (rúbrica, 3 pts). Verificar la afirmación de anonimización antes de dejarla | `docs/etica_sesgos.md`, logs de validación | Fran |
+| Discussion (`IA-Proyecto-Etapa3.tex`) | **Integrar los hallazgos del XAI** (rúbrica) y los del agente (errores confiados, decisión de escalamiento) | XAI de DistilBERT, validación | Jimmy (XAI) + Dani (agente) |
+| Conclusion (`IA-Proyecto-Etapa3.tex`) | Responder la pregunta de investigación y agregar el despliegue | Todo lo anterior | Los tres, al final |
+| Título, abstract y keywords | Solo describen el benchmark | Todo lo anterior | El último en terminar |
+| Introducción y trabajo relacionado | Pulir (rúbrica) y motivar el despliegue. Revisar "Gemma-2-2B/9B" (línea ~182): el modelo del equipo es Gemma 4 | Nada | Por definir |
+| AI Usage Declaration (en el artículo) | Actualizar para la Etapa 3 | Nada | Cada quien su parte |
+
+Fuera del artículo: sección de la Etapa 3 en este README (cómo correr el agente), `docs/ai_usage_log.md` de cada quien, video de demo (2 a 3 min) y preparación de la defensa.
+
 ## Calendario (una semana)
 
 | Día | Hito |
