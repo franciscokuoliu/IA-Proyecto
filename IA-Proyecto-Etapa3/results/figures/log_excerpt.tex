@@ -1,0 +1,32 @@
+\begin{verbatim}
+{
+ "timestamp": "2026-12-02T02:38:32+00:00",
+ "llm": "qwen2.5:7b",
+ "input": "Great, another broken charger. Just what I
+    needed.",
+ "tool": {
+  "label": "anger",
+  "max_prob": 0.851,
+  "status": "low_confidence",
+  "reasons": [
+   "below_threshold"
+  ]
+ },
+ "forced_tool_call": false,
+ "arg_mismatch": false,
+ "llm_explanation": "The review expresses anger, but the
+    classifier is unsure with a low confidence level. A
+    human should read it.",
+ "explanation_overridden": true,
+ "explanation_problems": [
+  "states_label_when_unsure"
+ ],
+ "final": {
+  "action": "human_review",
+  "explanation": "The classifier is not reliable for this
+     review (below_threshold); a human should read this
+     review."
+ },
+ "latency_ms": 2779.7
+}
+\end{verbatim}
