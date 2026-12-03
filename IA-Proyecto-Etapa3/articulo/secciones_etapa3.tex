@@ -136,11 +136,10 @@ Low confidence & $p_{\max}$ below the calibrated threshold (Sec.~\ref{sec:thresh
 
 The deployed model must be the one evaluated in Stage~2. To check this, the tool re-scored all 37,153 test texts and compared its output with the stored Stage~2 predictions (Table~\ref{tab:verify}). All labels match. Probabilities differ by at most $8.9\times10^{-3}$ (mean $1.7\times10^{-6}$), which is expected: Stage~2 evaluated in half precision on CUDA, while the deployment runs in single precision on MPS. This check only confirms identity; nothing was tuned on the test set.
 
-Table~\ref{tab:demo} shows a demo run on ten hand-written reviews that cover every route; none comes from the test set. The LLM called the tool for all ten reviews and never altered the text it passed, so G1 and G2 did not trigger. G3 triggered once, on the sarcastic review (Fig.~\ref{fig:log}): the classifier was unsure ($p_{\max}=0.85$), yet the LLM still named an emotion, so the code replaced the explanation while the action stayed at human review. The Spanish review and the emoji-only review were stopped before reaching the model. The median latency was 2.8~s per review. The run also exposes the main limitation of the design, analyzed in Sec.~\ref{sec:validation}: a confident error passes every check. ``I'm a bit sad the mug [\dots] came chipped'' was labeled joy with $p_{\max}=0.92$ and routed to thanking the customer, and a neutral review (``Package arrived. It's a phone case.'') was labeled joy with $p_{\max}=0.97$, because the label set has no neutral class. The threshold stops uncertain predictions, not confident mistakes.
-% Borrador de Claude. Cifras de results/verify_tool.json, logs/agent_20261202.jsonl y results/figures/summary.json.
-% OJO: la corrida de demo uso el umbral provisional 0.90. Cuando Jimmy calibre, repetir la corrida,
-% regenerar con make_figures.py y revisar este parrafo (p. ej., con un umbral de 0.95 la resena de la
-% taza (0.92) quedaria atrapada; con 0.80 la sarcastica (0.85) ya no lo estaria).
+Table~\ref{tab:demo} shows a demo run on ten hand-written reviews that cover every route; none comes from the test set. The LLM called the tool for all ten reviews and never altered the text it passed, so G1 and G2 did not trigger. Three reviews fell below the calibrated threshold of 0.959 and went to a human: the open package ($p_{\max}=0.94$), the chipped mug, which DistilBERT labeled joy ($p_{\max}=0.92$), and the sarcastic review ($p_{\max}=0.85$). In all three the LLM still named an emotion, although the system prompt forbids it when the classifier is unsure, so G3 replaced the explanation each time while the action stayed at human review (Fig.~\ref{fig:log}). The prompt alone did not hold; the check in code did. The cost of the threshold is visible too: the open-package review was labeled correctly (fear) but still went to a human. The Spanish review and the emoji-only review were stopped before reaching the model. The median latency was 2.9~s per review. Confident errors still pass every check, which is the main limitation analyzed in Sec.~\ref{sec:validation}: a neutral review (``Package arrived. It's a phone case.'') was labeled joy with $p_{\max}=0.97$ and routed to thanking the customer, because the label set has no neutral class. The threshold stops uncertain predictions, not confident mistakes.
+% Borrador de Claude. Cifras de results/verify_tool.json, results/figures/summary.json y
+% logs/evidencia/demo_d10ffac76937.jsonl, con el umbral final 0.959 (PR #7).
+% Regenerar: python IA-Proyecto-Etapa3/scripts/make_figures.py --session d10ffac76937 --excerpt "broken charger"
 % Dani: reescribir con tus palabras.
 % Guion original:
 % (1) Se re-predijo todo el test con el modelo desplegado: etiquetas 100% iguales, diferencia maxima
@@ -165,7 +164,7 @@ Table~\ref{tab:demo} shows a demo run on ten hand-written reviews that cover eve
 
 \begin{table*}[t]
 \centering
-\caption{Demo run of the agent on ten hand-written reviews (not from the test set). G3 marks the review where the code replaced the LLM's explanation.}
+\caption{Demo run of the agent on ten hand-written reviews (not from the test set). G3 marks the reviews where the code replaced the LLM's explanation.}
 \label{tab:demo}
 \small
 \input{../results/figures/table_demo.tex}

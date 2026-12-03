@@ -97,3 +97,6 @@ IA-Proyecto-Etapa2/results/throughput/
 # Etapa 3: los logs del agente pueden llevar texto de clientes. No versionarlos.
 IA-Proyecto-Etapa3/logs/*
 !IA-Proyecto-Etapa3/logs/.gitkeep
+# Excepcion: corridas finales de evidencia (rubrica: logs verificables). Solo resenas escritas a mano
+# (demo/resenas_demo.csv y validation/scenarios.csv), ningun texto real de clientes.
+!IA-Proyecto-Etapa3/logs/evidencia/
