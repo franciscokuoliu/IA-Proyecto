@@ -9,8 +9,12 @@ model:
   max_len: 64
 
 confidence:
-  # PROVISIONAL. Jimmy lo reemplaza con el valor de scripts/calibrate_threshold.py (val_select).
-  threshold: 0.33771005272865295
+  # Calibrado solo en val_select: python IA-Proyecto-Etapa3/scripts/calibrate_threshold.py --max-routing-error 0.003
+  # Con el limite de 1% la restriccion no actuaba (el modelo erra 0.64% en val_select sin umbral) y el umbral
+  # quedaba en 0.338, sin abstencion. Con 0.3% el error de ruteo baja a la mitad (0.64% -> 0.29%) a cambio de
+  # mandar ~1% de las resenas in-domain a un humano. Criterio de costo: una lectura humana extra es mas barata
+  # que una accion automatica equivocada. El valor no se eligio mirando los escenarios de validacion.
+  threshold: 0.958534836769104
   calibrated: true          # pasa a true cuando el valor salga de la calibracion
   source: results/calibration/report.md               # ruta al reporte de calibracion que justifica el valor
   temperature: 1.0           # opcional: temperature scaling ajustado en val_select

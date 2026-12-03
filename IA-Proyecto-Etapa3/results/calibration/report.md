@@ -1,16 +1,16 @@
 # Calibración del umbral de confianza
 
-- Fecha: 2026-12-02T17:36:47-06:00
-- Datos: `C:\Users\MSI GL65\Documents\SCHOOL\IA\IA-Proyecto\IA-Proyecto-Etapa2\splits\val_select_ids.csv` (10000 ejemplos de `val_select`)
+- Fecha: 2026-12-02T18:03:34-06:00
+- Datos: `/Users/dwu/Documents/GitHub/IA-Proyecto/IA-Proyecto-Etapa2/splits/val_select_ids.csv` (10000 ejemplos de `val_select`)
 - Checkpoint: DistilBERT, semilla 1337
 - Regla: máxima cobertura con error de ruteo observado dentro del límite.
-- Límite de error de ruteo: 1.00%
-- Umbral seleccionado: `0.3377100527`
-- Cobertura: 10000/10000 (100.00%)
-- Error de ruteo: 64/10000 (0.64%)
-- Error de etiqueta: 77/10000 (0.77%)
-- Accuracy selectiva: 99.23%
-- Macro-F1 selectivo: 0.9900
+- Límite de error de ruteo: 0.30%
+- Umbral seleccionado: `0.9585348368`
+- Cobertura: 9906/10000 (99.06%)
+- Error de ruteo: 29/9906 (0.29%)
+- Error de etiqueta: 32/9906 (0.32%)
+- Accuracy selectiva: 99.68%
+- Macro-F1 selectivo: 0.9952
 
 El límite es empírico sobre `val_select`; no es una garantía del riesgo en producción. Este split comparte el dominio del corpus y no incluye reseñas neutrales. Por tanto, el umbral no soluciona por sí solo las predicciones neutrales o mixtas de alta confianza observadas en los escenarios de despliegue.
 
