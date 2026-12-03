@@ -9,7 +9,7 @@ Todo sale de archivos guardados, no de cifras escritas a mano:
 
 Uso (desde la raiz del repo):
     python IA-Proyecto-Etapa3/scripts/make_figures.py
-    python IA-Proyecto-Etapa3/scripts/make_figures.py --session 27f4c778ccbe
+    python IA-Proyecto-Etapa3/scripts/make_figures.py --session d10ffac76937 --excerpt "broken charger"
 Salidas en IA-Proyecto-Etapa3/results/figures/.
 """
 from __future__ import annotations
@@ -137,7 +137,14 @@ def table_verify(src: Path, path: Path) -> None:
 
 
 def load_session(session: str | None) -> list[dict]:
-    recs = [json.loads(line) for f in sorted(glob.glob(str(ETAPA3 / "logs" / "*.jsonl"))) for line in open(f)]
+    # logs/evidencia/ copia sesiones que tambien estan en el log diario: se descartan lineas repetidas
+    seen: set[str] = set()
+    recs = []
+    for f in sorted(glob.glob(str(ETAPA3 / "logs" / "**" / "*.jsonl"), recursive=True)):
+        for line in open(f, encoding="utf-8"):
+            if line.strip() and line not in seen:
+                seen.add(line)
+                recs.append(json.loads(line))
     if not recs:
         sys.exit("No hay logs en IA-Proyecto-Etapa3/logs/.")
     session = session or recs[-1]["session_id"]
@@ -163,9 +170,17 @@ def table_demo(recs: list[dict], path: Path) -> None:
                     "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
 
 
-def log_excerpt(recs: list[dict], path: Path) -> dict:
-    """Un registro real, recortado a los campos que se discuten. Prefiere uno donde actuo un guardrail."""
-    pick = next((r for r in recs if r["explanation_overridden"]), recs[0])
+def log_excerpt(recs: list[dict], path: Path, contains: str | None = None) -> dict:
+    """Un registro real, recortado a los campos que se discuten.
+
+    Con `contains`, el primero cuya entrada contiene ese texto; si no, el primero donde actuo G3.
+    """
+    if contains:
+        pick = next((r for r in recs if contains.lower() in r.get("input", "").lower()), None)
+        if pick is None:
+            sys.exit(f"Ningun registro de la sesion contiene {contains!r}.")
+    else:
+        pick = next((r for r in recs if r["explanation_overridden"]), recs[0])
     tool = pick["tool_calls"][-1]["result"]
     shown = {
         "timestamp": pick["timestamp"], "llm": pick["llm"], "input": pick.get("input", "[hashed]"),
@@ -190,6 +205,7 @@ def log_excerpt(recs: list[dict], path: Path) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--session", help="sesion del log a usar (por defecto, la ultima)")
+    ap.add_argument("--excerpt", help="texto que identifica la resena del extracto de log (por defecto, el primer G3)")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -197,7 +213,7 @@ def main() -> int:
     table_verify(ETAPA3 / "results" / "verify_tool.json", OUT / "table_verify.tex")
     recs = load_session(args.session)
     table_demo(recs, OUT / "table_demo.tex")
-    shown = log_excerpt(recs, OUT / "log_excerpt.tex")
+    shown = log_excerpt(recs, OUT / "log_excerpt.tex", args.excerpt)
     lat = sorted(r["latency_ms"] for r in recs)
     summary = {"session": recs[0]["session_id"], "reviews": len(recs),
                "median_latency_s": round(lat[len(lat) // 2] / 1000, 2),
