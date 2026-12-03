@@ -19,7 +19,8 @@
 %  4. Escalamiento por desacuerdo del LLM: se decide despues de la validacion de Fran, con datos.
 %     Si no se agrega, va como limitacion y trabajo futuro en la Discusion.
 
-\todo{Dani: 1 paragraph. What was deployed and why.}
+This stage deploys the Stage~2 classifier inside an agent that triages customer reviews for a support team. Each review receives one of the six emotions and is routed to an action: respond first, follow up, thank the customer, or have a human read it. The deployed model is DistilBERT. Its Macro-F1 is statistically tied with BERT-base, since the paired bootstrap interval of the difference includes zero in all three seeds (Table~\ref{tab:pairs}), while it uses 61\% of the parameters and 58\% of the training time (Table~\ref{tab:main}). It is therefore the Pareto-optimal choice. We deploy seed 1337, the best of three statistically equivalent seeds on test; the result we report for the model remains the three-seed mean. The emotion comes from this classifier and not from the LLM, because the classifier's quality and cost were measured under a controlled protocol, whereas the LLM was never evaluated on the task. The LLM handles the dialogue and explains each decision.
+% Redactado por Claude a partir de las decisiones de Dani (declararlo en ai_usage_log.md).
 % Que decir:
 %  - Se despliega DistilBERT (semilla 1337) como herramienta de un agente LLM que hace triage de
 %    resenas de clientes (urgent / follow up / thank / human review).
@@ -34,7 +35,8 @@
 \subsection{Separation of Responsibilities}
 \label{sec:agent-roles}
 
-\todo{Dani: 1 short paragraph introducing Table~\ref{tab:roles}. Key idea: the LLM never decides the emotion or the action.}
+Table~\ref{tab:roles} shows how the agent splits the work. The LLM never decides the emotion or the action: the emotion comes from DistilBERT, whose quality was measured in Stage~2, and the action comes from a fixed rule in code. The LLM does only what the classifier cannot do, which is to call the tool and write a short explanation for the person handling the review. This split keeps the evaluation clean, since every label the agent shows can be traced to the evaluated model, and it confines the effect of an LLM error to the wording of the explanation.
+% Redactado por Claude a partir de las decisiones de Dani (declararlo en ai_usage_log.md).
 % Analogia que puede servir: el LLM es el recepcionista que habla con el cliente; el diagnostico lo da
 % el instrumento medido (DistilBERT) y el protocolo (route) decide a quien se deriva.
 
@@ -78,7 +80,11 @@ Figure~\ref{fig:agent-arch} follows a review through the system. The review is s
 \subsection{The Classifier as a Tool}
 \label{sec:agent-tool}
 
-\todo{Dani: explain the tool's output and the input checks (Table~\ref{tab:ood}), 1--2 paragraphs.}
+The tool returns the label, the six class probabilities, the highest probability $p_{\max}$, the entropy, a status (\texttt{ok}, \texttt{low\_confidence} or \texttt{out\_of\_domain}) and the reasons for that status. Inputs that fail the checks in Table~\ref{tab:ood} never reach the model, and the threshold that separates \texttt{ok} from \texttt{low\_confidence} was chosen on \texttt{val\_select} only (Sec.~\ref{sec:threshold}).
+
+Two decisions shape the input path. First, each review is normalized to the format of the training corpus before classification: lowercase ASCII without punctuation, apostrophes or emojis. The corpus contains none of these, so without normalization the model would receive text in production that differs from the text it was trained on, a train/serve skew. The cost is that cues such as repeated exclamation marks or emojis are discarded, but the model never learned to use them. Second, language detection uses Lingua restricted to 15 languages that are plausible in reviews, and it only judges texts of three or more words. With all 75 languages, short informal English was misdetected (``love it'' was identified as Slovene); with the restricted list, false alarms on 2,000 English texts from \texttt{val\_select} fell to 0.10\%. Shorter texts carry too little evidence to judge their language, so they reach the model and depend on the confidence threshold, which the validation shows to be a weak point for one-word inputs (Sec.~\ref{sec:validation}).
+% Si se cita Lingua como software, verificar como pide ser citado (no inventar la referencia).
+% Redactado por Claude a partir de las decisiones de Dani (declararlo en ai_usage_log.md).
 % Que decir:
 %  - Salida (Contrato A): label, probabilities, max_prob, entropy, status (ok / low_confidence /
 %    out_of_domain) y reasons. Fuera de dominio no pasa por el modelo.
@@ -114,19 +120,20 @@ Low confidence & $p_{\max}$ below the calibrated threshold (Sec.~\ref{sec:thresh
 \subsection{Code-Level Guardrails}
 \label{sec:agent-guardrails}
 
-\todo{Dani: 1 paragraph on why guardrails live in code and not only in the prompt, then the list.}
+A system prompt is a request, not a guarantee, and the LLM can ignore it. The demo run shows this directly: the prompt forbids naming an emotion when the classifier is unsure, yet the LLM named one in all three reviews that fell below the threshold (Sec.~\ref{sec:agent-evidence}). The agent therefore enforces its rules in code, after the LLM responds, with three guardrails. Each one has a test in which a scripted LLM misbehaves on purpose.
+% Redactado por Claude a partir de las decisiones de Dani (declararlo en ai_usage_log.md).
 % Idea central (rubrica: "an agent that propagates an erroneous prediction unfiltered is a badly
 % designed system"): un prompt es una peticion, no una garantia. El LLM puede ignorarla. Por eso la
 % etiqueta y la accion se fijan en codigo y la explicacion se revisa en codigo.
 % Cada guardrail tiene una prueba con un LLM falso que se porta mal (IA-Proyecto-Etapa3/tests/test_agent.py).
 
 \begin{itemize}
-    \item \textbf{G1, forced tool call.} \todo{Dani: one sentence.}
+    \item \textbf{G1, forced tool call.} If the LLM answers without calling the tool, the code calls it anyway and discards the LLM's text, since an answer written without the classifier cannot be trusted.
     % Si el LLM responde sin llamar a la herramienta, el codigo la llama igual y descarta su texto.
-    \item \textbf{G2, original text only.} \todo{Dani: one sentence.}
+    \item \textbf{G2, original text only.} If the LLM passes the tool a text that differs from the review (summarized, translated or corrected), the code ignores that argument, classifies the original review and logs the mismatch.
     % Si el LLM pasa a la herramienta un texto distinto (resumido, traducido, "corregido"), se ignora y
     % se clasifica la resena original. Se registra arg_mismatch.
-    \item \textbf{G3, explanation check.} \todo{Dani: one sentence.}
+    \item \textbf{G3, explanation check.} If the explanation names an emotion other than the tool's label, states an emotion when the classifier is unsure, or leaves out the referral to a human when one is required, the code replaces it with a fixed template built from the tool output.
     % Si la explicacion nombra otra emocion, o afirma una emocion cuando el estado no es ok, o no manda
     % a un humano cuando debe, se reemplaza por una plantilla generada en codigo.
 \end{itemize}
