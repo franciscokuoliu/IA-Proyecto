@@ -84,7 +84,7 @@ El artículo (`articulo/IA-Proyecto-Etapa3.tex`) todavía es en buena parte el d
 
 | Sección | Qué falta | Depende de | Responsable |
 |---|---|---|---|
-| Agent Integration (`secciones_etapa3.tex`) | Figura, tablas y evidencia listas; faltan los párrafos de decisiones (`\todo{Dani ...}`) | Umbral de Jimmy (rehacer la corrida de demo y `make_figures.py`) | Dani |
+| Agent Integration (`secciones_etapa3.tex`) | **Lista** (umbral final 0.959, figuras regeneradas). Falta solo compilar y revisar | Nada | Dani |
 | Agent Validation (`secciones_etapa3.tex`) | Toda la sección | Corrida de validación | Fran |
 | Confidence Threshold (`secciones_etapa3.tex`) | Toda la sección | `calibrate_threshold.py` | Jimmy |
 | Ethical Considerations (`IA-Proyecto-Etapa3.tex`) | Reescribir enfocada en el despliegue (rúbrica, 3 pts). Verificar la afirmación de anonimización antes de dejarla | `docs/etica_sesgos.md`, logs de validación | Fran |
