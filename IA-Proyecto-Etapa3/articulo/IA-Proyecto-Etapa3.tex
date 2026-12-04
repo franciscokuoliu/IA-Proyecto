@@ -559,6 +559,8 @@ The research question, hypothesis, experimental design, model and dataset select
 by the human authors. Each author is responsible for manually verifying the bibliographic references and reported results they 
 contributed to the manuscript. AI-generated text was reviewed, edited, and approved by the authors before inclusion, and all authors 
 remain able to explain and defend every decision, source, and claim in this document.
+
+\textbf{Stage 3 (D. Wu Zhong).} For the deployment stage, Claude (Anthropic) was used through Claude Code as an agent with access to the repository. It implemented most of the classifier tool, the triage agent with its code-level guardrails, the logging, and the scripts that generate the figures and tables of Section~\ref{sec:agent}, and it drafted the prose of that section. The design decisions defended there were made by D. Wu Zhong from options presented with their trade-offs: normalizing reviews to the corpus format, restricting language detection to 15 languages, replacing contradictory LLM explanations with a template generated in code, deferring LLM escalation until validation, and the 0.3\% routing-error budget that sets the confidence threshold. Every figure in that section was checked against a saved run. The full record is in \texttt{IA-Proyecto-Etapa3/docs/ai\_usage\_log.md}.
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
