@@ -94,7 +94,7 @@ El artículo (`articulo/IA-Proyecto-Etapa3.tex`) todavía es en buena parte el d
 | Introducción y trabajo relacionado | Pulir (rúbrica) y motivar el despliegue. Revisar "Gemma-2-2B/9B" (línea ~182): el modelo del equipo es Gemma 4 | Nada | Por definir |
 | AI Usage Declaration (en el artículo) | Actualizar para la Etapa 3 | Nada | Cada quien su parte |
 
-Fuera del artículo: sección de la Etapa 3 en este README (cómo correr el agente), `docs/ai_usage_log.md` de cada quien, video de demo (2 a 3 min) y preparación de la defensa.
+Fuera del artículo: la declaración de cada quien en `docs/ai_usage_log.md` (la de Dani ya está; Fran y Jimmy agregan la suya al final), video de demo (2 a 3 min) y preparación de la defensa. La guía para correr todo está en «Cómo correr y reproducir la Etapa 3».
 
 ## Calendario (una semana)
 
@@ -136,19 +136,49 @@ EMOTION_TOOL_STUB=1 python -m unittest discover -s IA-Proyecto-Etapa3/tests -t I
 $env:EMOTION_TOOL_STUB = "1"; python -m unittest discover -s IA-Proyecto-Etapa3/tests -t IA-Proyecto-Etapa3 -v
 ```
 
-Con el stub verifican la forma de los contratos. Para validar el modelo y agente reales, asegúrate de tener el checkpoint DistilBERT y Ollama disponibles y corre sin `EMOTION_TOOL_STUB`.
+Con el stub verifican la forma de los contratos. Sin `EMOTION_TOOL_STUB` corren también las pruebas de la herramienta real; se saltan solas si falta el checkpoint.
 
-Para generar la validación real en la Mac (con Ollama y el checkpoint DistilBERT disponibles), desde la raíz:
+## Cómo correr y reproducir la Etapa 3
+
+Todo desde la raíz del repo, con el entorno activado y **sin** `EMOTION_TOOL_STUB` (el stub nunca sirve para cifras). En PowerShell, cada `VAR=valor comando` se escribe `$env:VAR = "valor"` y luego el comando.
+
+### Requisitos
+
+| Qué | Para qué | Cómo |
+|---|---|---|
+| Checkpoint `IA-Proyecto-Etapa2/results/distilbert/seed_1337/model/trainable.pt` | Todo lo que usa el modelo real | Pedirlo al equipo (Drive); no está en git |
+| Datos y particiones de la Etapa 2 (`salida/cleaned_full_data.csv`, `splits/`) | Verificación, calibración y chequeo de solape de la validación | `python IA-Proyecto-Etapa2/scripts/prepare_data.py` (README raíz, sección 2) |
+| Ollama con `qwen2.5:7b` | El agente, la validación y la demo | ollama.com y `ollama pull qwen2.5:7b` |
+
+### Orden de las corridas
+
+Los pasos 1 y 2 solo usan DistilBERT. Los pasos 3 a 6 necesitan Ollama corriendo.
+
+| Paso | Comando | Qué produce | Notas |
+|---|---|---|---|
+| 1. Verificar el modelo | `python IA-Proyecto-Etapa3/scripts/verify_tool.py --n 0` | `results/verify_tool.json` | Re-predice todo el test y lo compara con la Etapa 2. Solo comprueba identidad; no ajusta nada |
+| 2. Calibrar el umbral | `python IA-Proyecto-Etapa3/scripts/calibrate_threshold.py --max-routing-error 0.003` | `results/calibration/` y el umbral en `config/tool.yaml` | Solo `val_select`. El valor de 0.003 está justificado en `config/tool.yaml` (PR #7) |
+| 3. Probar el agente | `python IA-Proyecto-Etapa3/scripts/run_agent.py` | Respuestas en pantalla y un log en `logs/` | Modo interactivo: una reseña por línea; línea vacía o Ctrl-D para salir |
+| 4. Demo por lotes | `python IA-Proyecto-Etapa3/scripts/run_agent.py --batch IA-Proyecto-Etapa3/demo/resenas_demo.csv` | `results/triage_report.md` | El reporte indica la sesión de log (`Sesión de log: ...`) |
+| 5. Validación | `python IA-Proyecto-Etapa3/scripts/run_validation.py` | `validation/results.csv` y `validation/report.md` | 60 escenarios; sobrescribe los dos archivos |
+| 6. Figuras del artículo | `python IA-Proyecto-Etapa3/scripts/make_figures.py --session <sesión de la demo> --excerpt "broken charger"` | `results/figures/` | Usar la sesión del paso 4; sin `--session` toma la última del log |
+
+Las cifras del artículo salen de estas corridas con el umbral final 0.959: demo en la sesión `d10ffac76937` y validación en la sesión `108d4ab4d63f`. Las dos están versionadas en `logs/evidencia/`, así que el paso 6 se puede repetir sin volver a correr el agente:
 
 ```bash
-unset EMOTION_TOOL_STUB
-export OLLAMA_HOST=http://localhost:11434
-export OLLAMA_MODEL=qwen2.5:7b
-export AGENT_PRIVACY=1
-python IA-Proyecto-Etapa3/scripts/run_validation.py
+python IA-Proyecto-Etapa3/scripts/make_figures.py --session d10ffac76937 --excerpt "broken charger"
 ```
 
-Esto sobrescribe `IA-Proyecto-Etapa3/validation/results.csv` y `report.md`; no uses `EMOTION_TOOL_STUB=1` para cifras del reporte. `AGENT_PRIVACY=1` evita guardar el texto original de cada escenario en los logs del agente.
+### Variables de entorno
+
+| Variable | Valor por defecto | Para qué |
+|---|---|---|
+| `OLLAMA_HOST` | `http://localhost:11434` | Usar el Ollama de otra máquina (ver «Dónde corre el agente») |
+| `OLLAMA_MODEL` | `qwen2.5:7b` | Cambiar de LLM (declararlo en el artículo si se usa otro) |
+| `AGENT_PRIVACY` | apagado | Con `1`, los logs guardan un hash en vez del texto de la reseña |
+| `EMOTION_TOOL_STUB` | apagado | Con `1`, herramienta falsa para desarrollo. Nunca para cifras |
+
+**Privacidad de los logs.** Los logs del agente no se versionan (`.gitignore`), porque con reseñas reales tendrían texto de clientes. Para eso existe `AGENT_PRIVACY=1`. La excepción es `logs/evidencia/`: las corridas finales usan solo reseñas escritas a mano (demo y escenarios), se hicieron sin `AGENT_PRIVACY` para que el extracto de log del artículo muestre el texto, y se versionan como evidencia para la rúbrica. Si se repiten, copiar la sesión nueva a `logs/evidencia/` y actualizar los ids de arriba.
 
 ## Reglas que no cambian
 
