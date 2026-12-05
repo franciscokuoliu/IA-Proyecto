@@ -163,7 +163,8 @@ def table_demo(recs: list[dict], path: Path) -> None:
         flags = [n for n, on in (("G1", r["forced_tool_call"]), ("G2", r["arg_mismatch"]),
                                  ("G3", r["explanation_overridden"])) if on]
         prob = f"{tool['max_prob']:.2f}" if tool["probabilities"] else "--"
-        lines.append(f"{_tex(text)} & {_tex(tool['label'] or '--')} & {prob} & {_tex(tool['status'])} & "
+        # entre llaves: una celda que empieza con "[" tras \\ se leeria como \\[longitud] y no compila
+        lines.append(f"{{{_tex(text)}}} & {_tex(tool['label'] or '--')} & {prob} & {_tex(tool['status'])} & "
                      f"{_tex(r['final']['action'])} & {', '.join(flags) or '--'} \\\\")
     path.write_text("\\begin{tabular}{p{0.34\\textwidth}lrllc}\n\\toprule\n"
                     "Review & Label & $p_{\\max}$ & Status & Action & Guardrail \\\\\n\\midrule\n" +

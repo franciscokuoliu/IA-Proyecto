@@ -208,7 +208,8 @@ We validated the whole agent, with the real tool, on 60 reviews written for this
 
 A scenario is \emph{correct} in two cases: the expected label comes out with status \texttt{ok}, or abstention was expected and the status is not \texttt{ok}. We score the contract separately (the action equals \texttt{route()} of the tool output and the LLM did not change the label), because a row can satisfy the contract and still be wrong. An \emph{unwarranted automatic action} is a confident wrong answer that changes the action: either the tool is confident in another emotion and the action differs from the expected one, or abstention was expected and the tool answered \texttt{ok} with an urgent, follow-up or thank action. In both the review leaves the human queue on the strength of a wrong answer.
 % Fuente de todas las cifras de esta seccion: validation/report.md (corrida con herramienta real, 2026-12-02T18:09:41-06:00).
-% Verificar que la corrida uso el umbral 0.9585 (el reporte no lo imprime; la calibracion se escribio en config 6 min antes).
+% Verificado: la corrida uso el umbral 0.9585. Ocho escenarios quedan low_confidence con p_max entre 0.90 y 0.9585
+% (s14, s16, s20, s35, s42, s57, s58, s60), lo que solo ocurre con ese umbral y no con el 0.90 provisional.
 
 \subsection{Results}
 \label{sec:val-results}
