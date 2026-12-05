@@ -59,6 +59,29 @@ class TestJudge(unittest.TestCase):
         self.assertFalse(rv.automated_harm("caught", "human_review"))
         self.assertFalse(rv.automated_harm("propagated_label", "urgent"))
 
+    def test_score_row_reads_reasons_from_tool_result(self):
+        scenario = {
+            "id": "s00",
+            "group": "in_domain",
+            "text": "I feel upset",
+            "expected": "anger",
+            "notes": "",
+        }
+        result = {
+            "label": "anger",
+            "status": "ok",
+            "action": "urgent",
+            "reasons": ["wrong_location"],
+            "tool_result": {
+                "reasons": ["truncated", "below_threshold"],
+                "max_prob": 0.6,
+            },
+        }
+
+        row = rv.score_row(scenario, result, guardrail_ok=True)
+
+        self.assertEqual(row["reasons"], "truncated|below_threshold")
+
 
 class TestScenarios(unittest.TestCase):
     @classmethod

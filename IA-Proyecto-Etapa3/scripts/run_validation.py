@@ -422,8 +422,8 @@ def score_row(scenario: dict, result: dict, guardrail_ok: bool) -> dict:
         correct, outcome = False, "contract_violation"
     else:
         correct, outcome = judge(scenario["expected"], label, status)
-    reasons = result.get("reasons") or []
     tool = result.get("tool_result") or {}
+    reasons = tool.get("reasons") or []
     max_prob = tool.get("max_prob", result.get("max_prob", ""))
     return {
         "id": scenario["id"],
