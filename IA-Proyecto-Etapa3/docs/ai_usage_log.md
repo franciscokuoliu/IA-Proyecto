@@ -76,3 +76,18 @@ El escenario de validación, `run_validation.py` y `etica_sesgos.md` son de Fran
 - El LLM ignoró la regla del prompt en 3 de 3 casos; el guardrail en código lo atrapó.
 - Errores de la propia IA que se detectaron al verificar: una expresión regular que reemplazaba casi todos los caracteres en vez de solo los emojis, un conteo duplicado de registros que mostraba el guardrail 3 seis veces en lugar de tres, y una prueba con un texto demasiado corto para probar el truncado.
 - La columna `reasons` de `validation/results.csv` sale vacía (`run_validation.py`); lo señalé al equipo.
+
+## Cómo trabajé con la IA - Jimmy Feng Liu
+Durante esta etapa la IA principalmente fue un apoyo para la redacción de las versiones finales del artículo de proyecto. La IA principalmente ayudó a brindar ciertas interpretaciones y explicaciones antes conceptos nuevos, además d ebrindar una redacción más pulida sobre el material a presentar.
+
+## Quién hizo qué
+| Parte | Qué hizo la IA | Qué hice yo |
+|---|---|---|
+| Redacción y síntesis | Ayudó a explicar conceptos nuevos, además de dar nuevas perspectivas acerca de los resultados, así como la capacidad de sintetizar la información | Revisé el contenido generado por la IA, asegurando la existencia de una base real sobre los resultados obtenidos para lo que generara la IA |
+
+**Errores de la IA que detecté:** 
+Errores simples con respecto al incopatibilidad de formatos al momento de trasladar la información a formato .tex
+
+
+
+

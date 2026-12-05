@@ -1,7 +1,7 @@
 % Secciones nuevas de la Etapa 3. Se incluyen despues de secciones_etapa2.tex.
 % El articulo va en ingles. Toda cifra sale de una corrida guardada; toda cita, de un paper leido.
 % Pendiente en IA-Proyecto-Etapa3.tex: titulo, abstract, intro/related work pulidos,
-% Ethical Considerations (reemplazar por la version de despliegue), Discussion con XAI, Conclusion.
+% Conclusion. (Ethical Considerations y Discussion ya estan en IA-Proyecto-Etapa3.tex.)
 %
 % Figuras y tablas de "Agent Integration": python IA-Proyecto-Etapa3/scripts/make_figures.py
 % (salen de results/verify_tool.json y logs/*.jsonl; no escribir cifras a mano).
@@ -185,11 +185,86 @@ Table~\ref{tab:demo} shows a demo run on ten hand-written reviews that cover eve
 \label{fig:log}
 \end{figure}
 
+\section{Confidence Threshold}
+\label{sec:threshold}
+
+The tool abstains when the highest class probability $p_{\max}$ falls below a threshold $\tau$, and every abstention goes to a human. We chose $\tau$ on \texttt{val\_select} only (10,000 texts, kept apart from training and from test). The rule is stated on the cost that matters, not on the label: take the lowest $\tau$, which means the most coverage, whose observed routing error among the predictions it keeps is at most 0.30\%. A routing error is a kept prediction whose action differs from the action its true label would receive. It differs from a label error because anger and fear share the urgent queue and surprise always goes to a human, so some wrong labels do not change what happens to the review.
+% Justificacion del 0.30% tomada de los comentarios de config/tool.yaml (bloque confidence).
+
+The rule selects $\tau=0.9585$, which is 0.959 to three decimals and the value quoted in the rest of the paper. It keeps 9,906 of the 10,000 texts (99.06\% coverage), so 94 go to a human. Among the kept predictions the routing error is 29 in 9,906 (0.29\%) and the label error is 32 in 9,906 (0.32\%). Selective accuracy is 99.68\% and selective Macro-F1 is 0.9952.
+
+The budget follows a cost criterion: one extra human reading is cheaper than one wrong automatic action. A first limit of 1\% did not work. Without any threshold the routing error on \texttt{val\_select} is already 0.64\%, so that limit never acted and the threshold fell to 0.338, which abstains on nothing. At 0.30\% the routing error is cut roughly in half (0.64\% to 0.29\%), and the price is that about 1\% of the in-domain reviews go to a human. The value was not chosen by looking at the validation scenarios of Sec.~\ref{sec:validation}.
+
+Three limits of this number matter for what follows. First, the 0.29\% was observed on the same texts that selected $\tau$, so it sits just under the budget by construction. With 29 errors its 95\% Wilson interval (our calculation) is 0.20--0.42\%: the budget is met on this split, not guaranteed in production. Second, the rule sets an abstention threshold and nothing more. We did not apply temperature scaling, so $p_{\max}$ is a score for ranking and not a calibrated probability. Third, \texttt{val\_select} comes from the corpus, with its register and without neutral reviews. A threshold tuned there bounds the errors made inside that distribution and says nothing about confident errors outside it. Stage~2 already hinted at this: 50.7\% of the test errors had $p_{\max}\geq0.90$, and the mean confidence was 0.824 for errors against 0.999 for correct predictions (three seeds, Stage~2 error analysis). We use that figure only to describe the errors, never to choose $\tau$.
+
+The cost of the threshold also depends on the register. On \texttt{val\_select} it is 0.94\% of the texts. On the hand-written reviews of the next section, 45.5\% of the review-style scenarios (11 texts) ended in an abstention, and the threshold did not stop the confident errors that the same scenarios produced.
+
 \section{Agent Validation}
 \label{sec:validation}
-% TODO (Fran): scenario groups, abstention rate per group, caught vs propagated errors,
-% concrete failure examples.
 
-\subsection{Confidence Threshold}
-\label{sec:threshold}
-% TODO (Jimmy): risk-coverage curve on val_select, chosen operating point and justification.
+\subsection{Scenarios and Criterion}
+\label{sec:val-design}
+We validated the whole agent, with the real tool, on 60 reviews written for this purpose and split into seven groups (Table~\ref{tab:valgroups}). None was copied from the Stage~2 predictions or error examples, and a script found no exact overlap with the 37,153 test texts. The groups are built to stress the tool, not to represent production traffic: controls in the style of the corpus (\emph{in-domain}), customer reviews without the ``feel'' phrasing (\emph{review style}), mixed or absent emotion (\emph{ambiguous} and \emph{neutral/mixed}), \emph{sarcasm}, non-English or non-review text (\emph{out of domain}), and unusable input (\emph{poor quality}). One person assigned the expected result of each scenario: one of the six labels, or \emph{abstain}, which is a policy (do not automate) and not a seventh emotion. For sarcasm and mixed cases another reading can be defended, and the notes of the scenario file say so.
+
+A scenario is \emph{correct} in two cases: the expected label comes out with status \texttt{ok}, or abstention was expected and the status is not \texttt{ok}. We score the contract separately (the action equals \texttt{route()} of the tool output and the LLM did not change the label), because a row can satisfy the contract and still be wrong. An \emph{unwarranted automatic action} is a confident wrong answer that changes the action: either the tool is confident in another emotion and the action differs from the expected one, or abstention was expected and the tool answered \texttt{ok} with an urgent, follow-up or thank action. In both the review leaves the human queue on the strength of a wrong answer.
+% Fuente de todas las cifras de esta seccion: validation/report.md (corrida con herramienta real, 2026-12-02T18:09:41-06:00).
+% Verificar que la corrida uso el umbral 0.9585 (el reporte no lo imprime; la calibracion se escribio en config 6 min antes).
+
+\subsection{Results}
+\label{sec:val-results}
+Of the 60 scenarios, 31 are correct (51.7\%; Wilson 95\% interval 39--64\%), the tool abstains on 34 (56.7\%), the contract holds in 60 of 60, and 16 end in an unwarranted automatic action. Table~\ref{tab:valgroups} gives the groups. The 60 split as follows: 10 hits and 21 expected abstentions that happened; 9 over-abstentions, where the expected label appeared but without \texttt{ok} status, so the review went to a human and does not count as correct; 4 errors caught by the abstention; and the 16 unwarranted actions, 7 of them a confident wrong emotion and 9 a confident answer where abstention was expected. Every confident wrong answer changed the action: no scenario had a wrong label with the right action, and none was a wrong label that surprise sent to a human.
+
+\begin{table}[htbp]
+\centering
+\caption{Validation of the agent with the real tool, by group. Abst.\ is the share of scenarios where the tool did not answer \texttt{ok}; Correct follows the criterion in the text; Unwarr.\ counts unwarranted automatic actions (confident wrong emotion with a changed action, plus confident answers where abstention was expected).}
+\label{tab:valgroups}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{Xrrrrr}
+\toprule
+Group & $n$ & Abst. & Correct & Mean $p_{\max}$ & Unwarr. \\
+\midrule
+In-domain & 8 & 12.5\% & 87.5\% & 0.943 & 0 \\
+Review style & 11 & 45.5\% & 27.3\% & 0.930 & 3 \\
+Ambiguous & 8 & 50.0\% & 50.0\% & 0.866 & 4 \\
+Neutral/mixed & 5 & 60.0\% & 40.0\% & 0.948 & 2 \\
+Sarcasm & 10 & 60.0\% & 0.0\% & 0.861 & 4 \\
+Out of domain & 9 & 88.9\% & 88.9\% & 0.381 & 1 \\
+Poor quality & 9 & 77.8\% & 77.8\% & 0.219 & 2 \\
+\midrule
+All & 60 & 56.7\% & 51.7\% & -- & 16 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% La columna Unwarr. por grupo = propagated_action + false_confidence de la tabla de resultados de report.md.
+% Cuadra con el total: 7 + 9 = 16, la lista de 16 filas del reporte.
+
+The controls behave as in Stage~2: 7 of 8 in-domain texts are hits, and the eighth (a \emph{love} text at $p_{\max}=0.547$) was over-abstained. The picture changes with the register. Only 3 of 11 review-style texts are hits; 4 are over-abstained, 1 is caught and 3 end in a wrong automatic action. Sarcasm has no correct scenario (0 of 10): in 3 the tool abstained on a wrong label, in 3 it gave the expected label without \texttt{ok} status, and in 4 it answered confidently and changed the action. Two groups show that confidence does not separate what the agent should not automate: the neutral/mixed group has a mean $p_{\max}$ of 0.948, as high as the in-domain controls (0.943), and in the ambiguous group the 4 scenarios that were not abstained were all answered with confidence. Inputs that are not reviews are mostly stopped before the model or by low confidence (8 of 9 out-of-domain and 7 of 9 poor-quality scenarios), but one and two of them, respectively, still received a confident label.
+
+The abstention does catch some errors. ``I adore this bakery'' (s14, expected love) came out as anger with $p_{\max}=0.938$, below $\tau$, and went to a human; the sarcastic ``Yeah, I love waiting three weeks for a tracking number that never moves'' (s29) came out as joy at 0.701 and was caught as well.
+
+\subsection{Failures That No Check Catches}
+\label{sec:val-failures}
+Table~\ref{tab:valfail} shows four of the 16 unwarranted actions. In all four $p_{\max}$ is above $\tau$, so the threshold does not apply; the contract holds, because \texttt{route()} follows the label; and the explanation shown is the LLM's own text, which repeats the wrong label, so G3 did not replace it. The mechanisms differ. In s15 and s21 a positive word (``pleasant'', ``wonderful'') seems to decide the label of a review about something unexpected or about a loss. In s18 a disappointment is read as anger, so a follow-up becomes an urgent ticket. In s23 fear is a defensible reading, but the policy asked for a human. We did not run Integrated Gradients on these texts, so these readings are hypotheses; they agree with the lexical behavior of the model found in Sec.~\ref{sec:xai-deployed}.
+
+\begin{table*}[t]
+\centering
+\caption{Four of the 16 unwarranted automatic actions in the validation (real tool). In all four $p_{\max}$ exceeds $\tau=0.959$.}
+\label{tab:valfail}
+\small
+\begin{tabularx}{\textwidth}{llXllll}
+\toprule
+Id & Group & Review & Expected & Tool output & $p_{\max}$ & Action \\
+\midrule
+s15 & Review style & I did not expect the color to be this vivid. What a pleasant shock when I opened the box. & surprise (human) & joy & 0.997 & thank \\
+s18 & Review style & I miss the old formula. This version tastes bland and I will not buy it again. & sadness (follow-up) & anger & 0.975 & urgent \\
+s21 & Ambiguous & The weekend was wonderful until the hotel lost our bags. & abstain & joy & 0.992 & thank \\
+s23 & Ambiguous & The discount was real, but the site immediately asked for my password again, which scared me. & abstain & fear & 0.9997 & urgent \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The contract result needs the right reading. The guardrail passes in 60 of 60 scenarios, these 16 rows included, because it checks that the LLM did not alter what the tool decided; it cannot check that the tool was right. The explanation behaves the same way: it follows the label, so in s18 it states that the customer is angry and that the action is urgent. In s21 the explanation even notes a mix of joy and disappointment, but keeps joy because the label says joy, and no rule uses that signal (Sec.~\ref{sec:agent-limits}).
+
+\subsection{Scope of the Evidence}
+\label{sec:val-scope}
+The 60 scenarios are few, were written by us, and were labeled by one person. Each group has between 5 and 11 scenarios, so one scenario moves a group by 9 to 20 points and the group rates are descriptions, not estimates. The mix is adversarial by design, so 51.7\% is not the accuracy to expect in production, and the 16 unwarranted actions (27\%; Wilson interval 17--39\%) are not a production rate either. What the validation does show is that the failure types exist and that none of the four layers of the agent catches them. The Macro-F1 of 0.9895 from Stage~2 must not be read as the accuracy of the agent on customer reviews.
