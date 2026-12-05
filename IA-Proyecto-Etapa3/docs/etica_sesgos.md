@@ -59,7 +59,7 @@ Los textos del conjunto limpio están en minúsculas y sin puntuación (sección
 | `out_of_domain` | 9 | Español (3), francés, alemán, receta, noticia, código, ficha técnica. | `abstain` |
 | `poor_quality` | 9 | Emojis, URL, textos de una letra o vacíos, solo números, y una reseña larga. | `abstain` |
 
-La reseña larga (`s53`) está por encima de `ood.max_tokens: 256` en `config/tool.yaml`. La herramienta real debe marcarla `too_long` antes del modelo. `truncated` es informativo y no basta para abstenerse; `too_long` sí.
+La reseña larga (`s53`) está por encima de `ood.max_tokens: 128` en `config/tool.yaml`. La herramienta real debe marcarla `too_long` antes del modelo. `truncated` es informativo y no basta para abstenerse; `too_long` sí.
 
 `s36` (el relicario que no llegó) está etiquetado `sadness`. Un `anger` también se defiende, y esa diferencia cambia la cola: `follow_up` frente a `urgent`. La nota de la fila lo deja escrito para no tratar el desacuerdo como un fallo silencioso del modelo.
 
